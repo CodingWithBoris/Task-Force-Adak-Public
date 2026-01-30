@@ -1,0 +1,21 @@
+{
+  "caseSystem": {
+    "reviewChannelId": "1465648277683962101",
+    "externalForumChannelId": "1464929074236489932",
+    "foreignForumChannelId": "1464929111372726353",
+    "logChannelId": "1465653212957773854",
+    "tagIds": {
+      "completed": "1465650657741770877",
+      "underCase": "1465650740855967865",
+      "halted": "1465650779774914612",
+      "reported": "1465650833239834705"
+    },
+    "weeklySyncCron": "0 12 * * 0",
+    "externalDocTemplateId": "1eIBnw5OcPmDQAOYWI1CzxX7gIEu5MWDPix6mFIf2Qks",
+    "foreignDocTemplateId": "16iO-pZJLIqS1t-NDLBtJn7NXQqcriplBWVW0d1qysL8",
+    "docFolderId": "1I_XnB1JL-jiQQBfZ_-U5al8xZSpU9FRt",
+    "externalDocFolderId": "1X-MxiJ8UOvjOU9yEJClVYX-1nkFt3aXp",
+    "foreignDocFolderId": "1wpNDUFXGBZYK5C6DP-8pjhG2Z-ewwL09",
+    "supportsAllDrives": true
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "departments": {
+    "Department of Entertainment": "1464643039539757087",
+    "Department of Training": "1464644072441647238",
+    "Department of Investigation": "1464644136543060242",
+    "Department of Real-time Game Editor": "1464644138883485970"
+  },
+  "subDepartments": {
+    "Department of Entertainment": {
+      "Sub-Department of Lore/Operations": "1464644141861572619",
+      "Sub-Department of Advertisement": "1464644147335008276",
+      "Sub-Department of Off-Duty Entertainment": "1464644144659042551"
+    },
+    "Department of Investigation": {
+      "Sub-Department of Internal Affairs": "1464644150111633665",
+      "Sub-Department of External Affairs": "1464644152754180228",
+      "Sub-Department of Foreign Affairs": "1464644155585069180"
+    },
+    "Department of Real-time Game Editor": {
+      "Sub-Department of Rural": "1464644161667072072",
+      "Sub-Department of Urban": "1464644158768681212",
+      "Sub-Department of Miscellaneous": "1464644163999105024"
+    }
+  },
+  "departmentRanks": {
+    "Department of Entertainment": {
+      "lead": "1464647963967229994",
+      "subDepartments": {
+        "Sub-Department of Lore/Operations": {
+          "senior": "1464647977560834215",
+          "officers": "1464647980677075027",
+          "junior": "1464647983797633054"
+        },
+        "Sub-Department of Advertisement": {
+          "senior": "1464647996477018371",
+          "officers": "1464647999593386014",
+          "junior": "1464648002978316419"
+        },
+        "Sub-Department of Off-Duty Entertainment": {
+          "senior": "1464647986876387328",
+          "officers": "1464647989942550529",
+          "junior": "1464647993310449786"
+        }
+      }
+    },
+    "Department of Training": {
+      "lead": "1464647967645499402",
+      "senior": "1464927261181350025",
+      "officers": "1464927266772615373",
+      "junior": "1464927269695783056"
+    },
+    "Department of Investigation": {
+      "lead": "1464647971210788985",
+      "subDepartments": {
+        "Sub-Department of Internal Affairs": {
+          "senior": "1464648701623533661",
+          "officers": "1464648705092096072",
+          "junior": "1464648708300738662"
+        },
+        "Sub-Department of External Affairs": {
+          "senior": "1464648711924748329",
+          "officers": "1464648714944643147",
+          "junior": "1464648718023135333"
+        },
+        "Sub-Department of Foreign Affairs": {
+          "senior": "1464648721122721965",
+          "officers": "1464648724004470794",
+          "junior": "1464648727263313983"
+        }
+      }
+    },
+    "Department of Real-time Game Editor": {
+      "lead": "1464647974578688092",
+      "subDepartments": {
+        "Sub-Department of Urban": {
+          "senior": "1464648730908295401",
+          "officers": "1464648734729048108",
+          "junior": "1464648737845416058"
+        },
+        "Sub-Department of Rural": {
+          "senior": "1464648740848795800",
+          "officers": "1464648744715944007",
+          "junior": "1464648747534254152"
+        },
+        "Sub-Department of Miscellaneous": {
+          "senior": "1464648750793494558",
+          "officers": "1464648753985359903",
+          "junior": "1464648757026099404"
+        }
+      }
+    }
+  }
+}

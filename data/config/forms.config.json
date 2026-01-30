@@ -1,0 +1,31 @@
+{
+  "formsAutoGrade": {
+    "pollCron": "*/1 * * * *",
+    "logChannelId": "1465899210883858462",
+    "forms": [
+      {
+        "name": "Exam 1",
+        "formId": "1FAIpQLSeb0DsMqUpcpy3FEgGCk70t371HCceO28V2Yqd-hxLUaOYGhg",
+        "responseSheetId": "1WKRmdWj2n5_yppZ7BUmfAKJymAoD8IP7n1tkKr2-CDU",
+        "responseSheetName": "Form Responses 1",
+        "passThreshold": 70,
+        "respondentColumn": "What is your discord nickname",
+        "scoreColumn": "Score",
+        "aiMaxScore": 40,
+        "autoScoreMax": 60,
+        "freeResponseQuestions": [
+          "31) Ambush on a forward street (4 pts). Scenario: Your three-man element is ambushed while moving down a narrow street; two enemy shooters on the far building open up. Describe your immediate 5 steps (priority: survival, team cohesion, extraction).",
+          "32) Pointman nuance (4 pts). Explain three scenarios where the pointman’s most important responsibility shifts away from “be first through the door” to something else, and what that primary responsibility becomes in each.",
+          "33) Flashbang timing judgement (4 pts). You have NVG users and a partly known room layout. Explain your decision process (3 bullets) to decide whether to use a flash, the timing, and the entry delay.",
+          "34) Threshold decision (4 pts). During a threshold peek you see a target at near corner and another target deep. Provide the decision tree (engage from threshold / close & bypass / enter) with criteria for each branch.",
+          "35) Breach sequence (4 pts). Lay out the breacher’s pre-breach checklist (5 items max) and the immediate 3 commands in the seconds before breach.",
+          "36) Stairwell high/low (4 pts). Explain the exact roles of “high” and “low” on an ascent and the principal error that turns a correct high/low into a lethal silhouette.",
+          "37) PID & hostage rescue (4 pts). Sequence the first 6 actions your team should take upon entering a room and seeing one armed hostile (standing) and one unarmed person with hands up. Include immediate comms you expect.",
+          "38) Drill scoring rationale (4 pts). You’re the AAR instructor. A trainee pieed correctly but over-exposed for 1.2 seconds and got two near hits. Formulate a 3-point written feedback that includes coaching and a corrective drill.",
+          "39) Communication breakdown (4 pts). During a live exercise the radio channel had heavy cross-traffic and a “breach” command was missed. Explain an immediate and one procedural fix for future sessions to prevent similar mis-orders.",
+          "40) Ethical / ROE edge case (4 pts). A suspect drops a weapon and raises both hands but is seen moving an object under the table with one hand. What do you do? Give your decision and justify it with ROE and minimum force."
+        ]
+      }
+    ]
+  }
+}

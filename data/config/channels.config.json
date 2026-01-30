@@ -1,0 +1,40 @@
+{
+  "waitingRoom": "1439680262278480157",
+  "supportChannelId": "1439680260940496920",
+  "ticketCategoryId": "1439680260940496919",
+  "transcriptionChannelId": "1439680260940496921",
+  "rulesChannelId": "1439680260466806849",
+  "informationChannelId": "1439680260940496917",
+  "officerDocumentsChannelId": "1461687028939751584",
+  "applicationChannelId": "1440023896609783870",
+  "applicationReviewChannelId": "1440025492160905266",
+  "eventRequestChannelId": "1439680260940496923",
+  "welcomeChannelId": "1439680260466806845",
+  "goodbyeChannelId": "1459370332623343627",
+  "private": "1439680258239496339",
+  "ticketHelpers": "1439680258021265551",
+  "announcementRoles": {
+    "misc": "1439680258021265552",
+    "minor": "1439680257564082315",
+    "server": "1439680257564082316",
+    "bunkerRaid": "1439680257564082314",
+    "bunkerHelper": "1439680257564082313"
+  },
+  "eventChannels": {
+    "eventScedule": "1439680260940496924",
+    "eventAnnouncements": "1439680260940496925",
+    "operationAnnouncements": "1439680260940496926",
+    "trainingAnnouncements": "1440022937209143467"
+  },
+  "autoReactChannels": [
+    "1439680260940496925",
+    "1439680260940496926"
+  ],
+  "spamChannel": "1439680260466806846",
+  "offices": [
+    "1439680262278480158",
+    "1448369827138764830",
+    "1448369856792760422",
+    "1448369906155393085"
+  ]
+}

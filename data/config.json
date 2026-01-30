@@ -1,0 +1,20 @@
+{
+  "includes": [
+    "config/secrets.config.json",
+    "config/core.config.json",
+    "config/sheets.config.json",
+    "config/rank.config.json",
+    "config/roles.config.json",
+    "config/units.config.json",
+    "config/department.config.json",
+    "config/training.config.json",
+    "config/moderation.config.json",
+    "config/channels.config.json",
+    "config/factions.config.json",
+    "config/services.config.json",
+    "config/integrations.config.json",
+    "config/rge.config.json",
+    "config/cases.config.json",
+    "config/forms.config.json"
+  ]
+}

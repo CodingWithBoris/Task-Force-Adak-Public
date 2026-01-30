@@ -1,0 +1,20 @@
+{
+  "eventQuota": {
+    "reportChannelId": "1461996316325318718",
+    "requiredPerWeek": 2,
+    "cron": "0 12 * * 6",
+    "timezone": "Etc/UTC",
+    "weekStartsOn": "monday",
+    "autoLogEnabled": true
+  },
+  "guildBackup": {
+    "enabled": true,
+    "cron": "0 0 * * *",
+    "retentionDays": 30,
+    "runOnStart": true,
+    "includeBots": true,
+    "includeThreads": false,
+    "includeEmojis": true,
+    "includeStickers": true
+  }
+}

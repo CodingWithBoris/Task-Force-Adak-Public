@@ -1,0 +1,13 @@
+{
+  "trainingSheetName": "Training Database",
+  "trainingRoles": {
+    "Basic Combat Training": "1439697553535795262",
+    "Advanced Individual Training": "1457490895908769893",
+    "Military Operations in Urbanized Terrain": "1457490974384193789",
+    "Sniper Training": "1439697563467911198",
+    "Marksmen Training": "1439697565812785334",
+    "Medical Training": "1439697568694009929",
+    "Pilot Training": "1439697575740444707",
+    "Light Machine Gunner Training": "1439697579679023134"
+  }
+}
