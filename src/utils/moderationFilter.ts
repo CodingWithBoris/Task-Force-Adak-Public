@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/moderationFilter.ts
+ * @description Provides reusable moderation filter utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
@@ -71,12 +75,22 @@ const LEET_MAP: Record<string, string> = {
 const INVITE_CODE_RE =
   /(?:https?:\/\/)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/([A-Za-z0-9-]+)/gi;
 
+/**
+ * @description Handles list for shared utility behavior.
+ * @param values - Input values required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeList(values: string[] | undefined): string[] {
   return (values ?? [])
     .map((value) => value.trim().toLowerCase())
     .filter((value) => value.length > 0);
 }
 
+/**
+ * @description Checks whether placeholder term meets expected conditions for shared utility behavior.
+ * @param term - Input term required to evaluate the current condition.
+ * @returns True when the check passes; otherwise false.
+ */
 function isPlaceholderTerm(term: string): boolean {
   if (!term) return true;
   if (term.includes("*")) return true;
@@ -85,10 +99,20 @@ function isPlaceholderTerm(term: string): boolean {
   return false;
 }
 
+/**
+ * @description Handles keyword list for shared utility behavior.
+ * @param values - Input values required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeKeywordList(values: string[] | undefined): string[] {
   return normalizeList(values).filter((term) => !isPlaceholderTerm(term));
 }
 
+/**
+ * @description Loads private list for shared utility behavior.
+ * @param filePath - Input file path required to load required data.
+ * @returns Returns the computed result for this routine.
+ */
 function loadPrivateList(filePath?: string): string[] {
   if (!filePath) return [];
   const resolved = path.isAbsolute(filePath)
@@ -103,10 +127,20 @@ function loadPrivateList(filePath?: string): string[] {
     .map((line) => line.toLowerCase());
 }
 
+/**
+ * @description Handles reg exp for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/**
+ * @description Handles separators for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function collapseSeparators(text: string): string {
   return text
     .replace(/([a-z0-9])[^a-z0-9]+(?=[a-z0-9])/g, "$1")
@@ -114,6 +148,11 @@ function collapseSeparators(text: string): string {
     .trim();
 }
 
+/**
+ * @description Handles text for shared utility behavior.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeText(input: string) {
   const nfkc = input.normalize("NFKC").replace(ZERO_WIDTH_RE, "");
   const lower = nfkc.toLowerCase();
@@ -131,15 +170,31 @@ function normalizeText(input: string) {
   return { normalized, collapsed, codeNormalized, rawNormalized };
 }
 
+/**
+ * @description Builds word regex for shared utility behavior.
+ * @param term - Input term required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildWordRegex(term: string): RegExp {
   const escaped = escapeRegExp(term);
   return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i");
 }
 
+/**
+ * @description Handles logic for shared utility behavior.
+ * @param values - Input values required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function unique(values: string[]): string[] {
   return Array.from(new Set(values));
 }
 
+/**
+ * @description Handles keywords for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @param terms - Input terms required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function matchKeywords(text: string, terms: string[]): string[] {
   const hits: string[] = [];
   for (const term of terms) {
@@ -150,6 +205,13 @@ function matchKeywords(text: string, terms: string[]): string[] {
   return hits;
 }
 
+/**
+ * @description Handles partial for shared utility behavior.
+ * @param collapsedText - Input collapsed text required to run this routine.
+ * @param terms - Input terms required to run this routine.
+ * @param minLength - Input min length required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function matchPartial(collapsedText: string, terms: string[], minLength = 4): string[] {
   const hits: string[] = [];
   for (const term of terms) {
@@ -162,6 +224,12 @@ function matchPartial(collapsedText: string, terms: string[], minLength = 4): st
   return hits;
 }
 
+/**
+ * @description Handles regex matches for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @param pattern - Input pattern required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function countRegexMatches(text: string, pattern?: RegExp): number {
   if (!pattern) return 0;
   const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
@@ -173,6 +241,11 @@ function countRegexMatches(text: string, pattern?: RegExp): number {
   return count;
 }
 
+/**
+ * @description Handles invite codes for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function extractInviteCodes(text: string): string[] {
   const codes: string[] = [];
   for (const match of text.matchAll(INVITE_CODE_RE)) {
@@ -181,6 +254,12 @@ function extractInviteCodes(text: string): string[] {
   return codes;
 }
 
+/**
+ * @description Handles valid i pv4 for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @param pattern - Input pattern required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function matchValidIPv4(text: string, pattern?: RegExp): number {
   if (!pattern) return 0;
   const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
@@ -200,6 +279,11 @@ function matchValidIPv4(text: string, pattern?: RegExp): number {
   return count;
 }
 
+/**
+ * @description Handles discord timestamps for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function maskDiscordTimestamps(text: string): { masked: string; replacements: string[] } {
   const replacements: string[] = [];
   const masked = text.replace(DISCORD_TIMESTAMP_RE, (match) => {
@@ -210,6 +294,11 @@ function maskDiscordTimestamps(text: string): { masked: string; replacements: st
   return { masked, replacements };
 }
 
+/**
+ * @description Handles run for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function longestRun(text: string): number {
   let max = 1;
   let current = 1;
@@ -224,6 +313,12 @@ function longestRun(text: string): number {
   return max;
 }
 
+/**
+ * @description Checks whether gibberish meets expected conditions for shared utility behavior.
+ * @param content - Input content required to evaluate the current condition.
+ * @param spamCfg - Input spam cfg required to evaluate the current condition.
+ * @returns True when the check passes; otherwise false.
+ */
 function isGibberish(content: string, spamCfg: NormalizedConfig["spam"]): boolean {
   const cleaned = content
     .normalize("NFKC")
@@ -256,6 +351,12 @@ function isGibberish(content: string, spamCfg: NormalizedConfig["spam"]): boolea
   return false;
 }
 
+/**
+ * @description Handles pii for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @param patterns - Input patterns required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function redactPII(text: string, patterns: CompiledRegex): string {
   const { masked, replacements } = maskDiscordTimestamps(text);
   let redacted = masked;
@@ -280,6 +381,12 @@ function redactPII(text: string, patterns: CompiledRegex): string {
   return redacted;
 }
 
+/**
+ * @description Checks whether likely english meets expected conditions for shared utility behavior.
+ * @param text - Input text required to evaluate the current condition.
+ * @param englishWords - Input english words required to evaluate the current condition.
+ * @returns True when the check passes; otherwise false.
+ */
 function isLikelyEnglish(text: string, englishWords: Set<string>): boolean {
   const trimmed = text.trim();
   if (trimmed.length < 12) return true;
@@ -364,7 +471,15 @@ export class SpamTracker {
     { timestamps: number[]; hashes: { hash: string; time: number }[] }
   >();
 
-  public record(userId: string, messageHash: string, now: number, cfg: NormalizedConfig["spam"]) {
+    /**
+ * @description Handles logic for shared utility behavior.
+ * @param userId - Input user id required to run this routine.
+ * @param messageHash - Input message hash required to run this routine.
+ * @param now - Input now required to run this routine.
+ * @param cfg - Input cfg required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+public record(userId: string, messageHash: string, now: number, cfg: NormalizedConfig["spam"]) {
     const entry = this.userHistory.get(userId) ?? { timestamps: [], hashes: [] };
 
     entry.timestamps = entry.timestamps.filter((t) => now - t < cfg.burstWindowMs);
@@ -385,7 +500,12 @@ export class SpamTracker {
 export class OffenseTracker {
   private offenses = new Map<string, number>();
 
-  public bump(userId: string): number {
+    /**
+ * @description Handles logic for shared utility behavior.
+ * @param userId - Input user id required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+public bump(userId: string): number {
     const current = this.offenses.get(userId) ?? 0;
     const next = current + 1;
     this.offenses.set(userId, next);
@@ -398,19 +518,36 @@ export class ModerationFilterService {
   private spamTracker = new SpamTracker();
   private offenseTracker = new OffenseTracker();
 
-  constructor(rawConfig?: ModerationFilterConfig) {
+    /**
+ * @description Initializes ModerationFilterService with dependencies required for shared utility behavior.
+ * @param rawConfig - Input raw config required to run this routine.
+ */
+constructor(rawConfig?: ModerationFilterConfig) {
     this.config = rawConfig ? this.normalizeConfig(rawConfig) : null;
   }
 
-  public getConfig(): NormalizedConfig | null {
+    /**
+ * @description Retrieves config for shared utility behavior.
+ * @returns Returns the computed result for this routine.
+ */
+public getConfig(): NormalizedConfig | null {
     return this.config;
   }
 
-  public isEnabled(): boolean {
+    /**
+ * @description Checks whether enabled meets expected conditions for shared utility behavior.
+ * @returns True when the check passes; otherwise false.
+ */
+public isEnabled(): boolean {
     return Boolean(this.config?.enabled);
   }
 
-  public evaluateContent(content: string): ModerationFilterEvaluation {
+    /**
+ * @description Handles content for shared utility behavior.
+ * @param content - Input content required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+public evaluateContent(content: string): ModerationFilterEvaluation {
     const cfg = this.config;
     if (!cfg) {
       return {
@@ -587,7 +724,16 @@ export class ModerationFilterService {
     };
   }
 
-  public scoreSpam(
+    /**
+ * @description Handles spam for shared utility behavior.
+ * @param userId - Input user id required to run this routine.
+ * @param messageHash - Input message hash required to run this routine.
+ * @param mentionCount - Input mention count required to run this routine.
+ * @param hasMassMention - Input has mass mention required to run this routine.
+ * @param content - Input content required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+public scoreSpam(
     userId: string,
     messageHash: string,
     mentionCount: number,
@@ -653,7 +799,13 @@ export class ModerationFilterService {
     };
   }
 
-  public decideAction(
+    /**
+ * @description Handles action for shared utility behavior.
+ * @param evaluation - Input evaluation required to run this routine.
+ * @param spam - Input spam required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+public decideAction(
     evaluation: ModerationFilterEvaluation,
     spam: SpamScoreResult
   ): ModerationDecision {
@@ -703,11 +855,21 @@ export class ModerationFilterService {
     };
   }
 
-  public bumpOffense(userId: string): number {
+    /**
+ * @description Handles offense for shared utility behavior.
+ * @param userId - Input user id required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+public bumpOffense(userId: string): number {
     return this.offenseTracker.bump(userId);
   }
 
-  private normalizeConfig(raw: ModerationFilterConfig): NormalizedConfig {
+    /**
+ * @description Handles config for shared utility behavior.
+ * @param raw - Input raw required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+private normalizeConfig(raw: ModerationFilterConfig): NormalizedConfig {
     const defaultActions = {
       deleteThreshold: 90,
       modQueueThreshold: 50,

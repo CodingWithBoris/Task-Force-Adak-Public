@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/TranscriptManager.ts
+ * @description Provides the transcript manager service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import {
   AudioReceiveStream,
   EndBehaviorType,
@@ -63,26 +67,49 @@ export class TranscriptManager {
   private readonly duplicateLengthRatio = 0.7;
   private readonly duplicateSubstringRatio = 0.85;
 
-  constructor(client: CustomClient, sttConfig?: SpeechToTextConfig) {
+    /**
+   * @description Initializes TranscriptManager with dependencies required for service orchestration.
+   * @param client - Input client required to run this routine.
+   * @param sttConfig - Input stt config required to run this routine.
+   */
+constructor(client: CustomClient, sttConfig?: SpeechToTextConfig) {
     this.client = client;
     const cfg = sttConfig ?? client.config?.stt;
     this.provider = createSpeechToTextProvider(cfg);
     this.debug = Boolean((cfg as any)?.debug ?? process.env.TRANSCRIPT_DEBUG);
   }
 
-  isProviderConfigured(): boolean {
+    /**
+   * @description Checks whether provider configured meets expected conditions for service orchestration.
+   * @returns True when the check passes; otherwise false.
+   */
+isProviderConfigured(): boolean {
     return this.provider.isConfigured();
   }
 
-  getProviderId(): string {
+    /**
+   * @description Retrieves provider id for service orchestration.
+   * @returns Returns the computed result for this routine.
+   */
+getProviderId(): string {
     return this.provider.id;
   }
 
-  getSession(guildId: Snowflake): TranscriptSession | undefined {
+    /**
+   * @description Retrieves session for service orchestration.
+   * @param guildId - Input guild id required to retrieve the required data.
+   * @returns Returns the computed result for this routine.
+   */
+getSession(guildId: Snowflake): TranscriptSession | undefined {
     return this.sessions.get(guildId);
   }
 
-  async startSession(opts: {
+    /**
+   * @description Starts session for service orchestration.
+   * @param opts - Input opts required to start the workflow.
+   * @returns Resolves when the routine has finished.
+   */
+async startSession(opts: {
     guild: Guild;
     voiceChannel: VoiceBasedChannel;
     requester: GuildMember;
@@ -146,7 +173,14 @@ export class TranscriptManager {
     return session;
   }
 
-  async stopSession(guildId: Snowflake, reason = "stopped", format: "txt" | "md" = "txt"): Promise<TranscriptStopResult> {
+    /**
+   * @description Stops session for service orchestration.
+   * @param guildId - Input guild id required to stop the workflow.
+   * @param reason - Input reason required to stop the workflow.
+   * @param format - Input format required to stop the workflow.
+   * @returns Resolves when the routine has finished.
+   */
+async stopSession(guildId: Snowflake, reason = "stopped", format: "txt" | "md" = "txt"): Promise<TranscriptStopResult> {
     const session = this.sessions.get(guildId);
     if (!session) {
       throw new Error("No active transcript in this guild.");
@@ -175,14 +209,25 @@ export class TranscriptManager {
     };
   }
 
-  buildAttachment(result: TranscriptStopResult): AttachmentBuilder {
+    /**
+   * @description Builds attachment for service orchestration.
+   * @param result - Input result required to build the required output.
+   * @returns Returns the computed result for this routine.
+   */
+buildAttachment(result: TranscriptStopResult): AttachmentBuilder {
     return new AttachmentBuilder(Buffer.from(result.content, "utf8"), {
       name: result.fileName,
       description: "Voice transcript",
     });
   }
 
-  private handleSpeaking(session: TranscriptSession, userId: Snowflake): void {
+    /**
+   * @description Handles speaking for service orchestration.
+   * @param session - Input session required to handle this routine.
+   * @param userId - Input user id required to handle this routine.
+   * @returns Completes after applying side effects for this routine.
+   */
+private handleSpeaking(session: TranscriptSession, userId: Snowflake): void {
     if (session.ending) return;
     const startedAt = Date.now();
     const receiverStream = session.voiceConnection.receiver.subscribe(userId, {
@@ -199,7 +244,16 @@ export class TranscriptManager {
     );
   }
 
-  private async pipeSpeech(
+    /**
+   * @description Handles speech for service orchestration.
+   * @param session - Input session required to run this routine.
+   * @param userId - Input user id required to run this routine.
+   * @param speechStartedAt - Input speech started at required to run this routine.
+   * @param receiverStream - Input receiver stream required to run this routine.
+   * @param decoder - Input decoder required to run this routine.
+   * @returns Completes after applying side effects for this routine.
+   */
+private async pipeSpeech(
     session: TranscriptSession,
     userId: Snowflake,
     speechStartedAt: number,
@@ -209,7 +263,12 @@ export class TranscriptManager {
     const pcmChunks: Buffer[] = [];
     let decoderFailed = false;
 
-    const onPacket = (packet: Buffer) => {
+        /**
+     * @description Handles packet for service orchestration.
+     * @param packet - Input packet required to run this routine.
+     * @returns Returns the computed result for this routine.
+     */
+const onPacket = (packet: Buffer) => {
       if (decoderFailed) return;
       try {
         pcmChunks.push(decoder.decode(packet));
@@ -222,7 +281,12 @@ export class TranscriptManager {
     let finished = false;
     let onReceiverError: ((err: Error) => void) | undefined;
     let onStreamEnd: (() => void) | undefined;
-    const cleanup = (resolve: () => void) => {
+        /**
+     * @description Handles logic for service orchestration.
+     * @param resolve - Input resolve required to run this routine.
+     * @returns Returns the computed result for this routine.
+     */
+const cleanup = (resolve: () => void) => {
       if (finished) return;
       finished = true;
       receiverStream.off("data", onPacket);
@@ -313,7 +377,13 @@ export class TranscriptManager {
     this.log(`Transcripted segment from ${displayName}: "${text}"`);
   }
 
-  private async getDisplayName(guildId: Snowflake, userId: Snowflake): Promise<string> {
+    /**
+   * @description Retrieves display name for service orchestration.
+   * @param guildId - Input guild id required to retrieve the required data.
+   * @param userId - Input user id required to retrieve the required data.
+   * @returns Resolves when the routine has finished.
+   */
+private async getDisplayName(guildId: Snowflake, userId: Snowflake): Promise<string> {
     const cacheKey = `${guildId}:${userId}`;
     const cached = this.displayNameCache.get(cacheKey);
     if (cached) return cached;
@@ -340,7 +410,13 @@ export class TranscriptManager {
     }
   }
 
-  private formatTranscript(entries: TranscriptEntry[], format: "txt" | "md"): string {
+    /**
+   * @description Formats transcript for service orchestration.
+   * @param entries - Input entries required to format outgoing content.
+   * @param format - Input format required to format outgoing content.
+   * @returns Returns the computed result for this routine.
+   */
+private formatTranscript(entries: TranscriptEntry[], format: "txt" | "md"): string {
     const lines = entries
       .sort((a, b) => a.timestampMs - b.timestampMs)
       .map((entry) => `[${this.formatTimestamp(entry.timestampMs)}] (${entry.displayName}): ${entry.text}`);
@@ -352,7 +428,12 @@ export class TranscriptManager {
     return lines.join("\n");
   }
 
-  private formatTimestamp(ms: number): string {
+    /**
+   * @description Formats timestamp for service orchestration.
+   * @param ms - Input ms required to format outgoing content.
+   * @returns Returns the computed result for this routine.
+   */
+private formatTimestamp(ms: number): string {
     const totalSeconds = Math.floor(ms / 1000);
     const hours = Math.floor(totalSeconds / 3600)
       .toString()
@@ -364,17 +445,31 @@ export class TranscriptManager {
     return `${hours}:${minutes}:${seconds}`;
   }
 
-  private log(message: string): void {
+    /**
+   * @description Logs logic for service orchestration.
+   * @param message - Input message required to record the operation.
+   * @returns Completes after applying side effects for this routine.
+   */
+private log(message: string): void {
     if (!this.debug) return;
     logger.debug(`[Transcript][debug] ${message}`);
   }
 
-  private createOpusDecoder(): OpusScript {
+    /**
+   * @description Creates opus decoder for service orchestration.
+   * @returns Returns the computed result for this routine.
+   */
+private createOpusDecoder(): OpusScript {
     const application = OpusScript.Application?.AUDIO ?? 2049;
     return new OpusScript(this.sampleRate, this.opusChannels, application, { wasm: false });
   }
 
-  private downmixToMono(pcmStereo: Buffer): { pcm: Buffer; channels: number } {
+    /**
+   * @description Handles to mono for service orchestration.
+   * @param pcmStereo - Input pcm stereo required to run this routine.
+   * @returns Returns the computed result for this routine.
+   */
+private downmixToMono(pcmStereo: Buffer): { pcm: Buffer; channels: number } {
     if (this.opusChannels !== 2 || pcmStereo.length % 4 !== 0) {
       return { pcm: pcmStereo, channels: this.opusChannels };
     }
@@ -391,7 +486,14 @@ export class TranscriptManager {
     return { pcm: mono, channels: this.targetChannels };
   }
 
-  private isLikelyDuplicate(previous: TranscriptEntry, nextText: string, nextTimestampMs: number): boolean {
+    /**
+   * @description Checks whether likely duplicate meets expected conditions for service orchestration.
+   * @param previous - Input previous required to evaluate the current condition.
+   * @param nextText - Input next text required to evaluate the current condition.
+   * @param nextTimestampMs - Input next timestamp ms required to evaluate the current condition.
+   * @returns True when the check passes; otherwise false.
+   */
+private isLikelyDuplicate(previous: TranscriptEntry, nextText: string, nextTimestampMs: number): boolean {
     const deltaMs = nextTimestampMs - previous.timestampMs;
     if (deltaMs < 0 || deltaMs > this.duplicateWindowMs) return false;
 
@@ -420,7 +522,12 @@ export class TranscriptManager {
     return overlap >= this.duplicateWordOverlap && lengthRatio >= this.duplicateLengthRatio;
   }
 
-  private normalizeTranscriptText(text: string): string {
+    /**
+   * @description Handles transcript text for service orchestration.
+   * @param text - Input text required to run this routine.
+   * @returns Returns the computed result for this routine.
+   */
+private normalizeTranscriptText(text: string): string {
     return text
       .toLowerCase()
       .replace(/[^a-z0-9]+/gi, " ")
@@ -428,11 +535,22 @@ export class TranscriptManager {
       .trim();
   }
 
-  private tokenizeForSimilarity(text: string): string[] {
+    /**
+   * @description Handles for similarity for service orchestration.
+   * @param text - Input text required to run this routine.
+   * @returns Returns the computed result for this routine.
+   */
+private tokenizeForSimilarity(text: string): string[] {
     return text.split(" ").filter((token) => token.length >= 3);
   }
 
-  private wordOverlapRatio(aTokens: string[], bTokens: string[]): number {
+    /**
+   * @description Handles overlap ratio for service orchestration.
+   * @param aTokens - Input a tokens required to run this routine.
+   * @param bTokens - Input b tokens required to run this routine.
+   * @returns Returns the computed result for this routine.
+   */
+private wordOverlapRatio(aTokens: string[], bTokens: string[]): number {
     if (!aTokens.length || !bTokens.length) return 0;
     const aSet = new Set(aTokens);
     const bSet = new Set(bTokens);

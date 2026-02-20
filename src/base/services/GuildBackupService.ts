@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/GuildBackupService.ts
+ * @description Provides the guild backup service service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import cron from "node-cron";
 import {
   AnyThreadChannel,
@@ -22,6 +26,11 @@ import logger from "../../utils/logger";
 const DEFAULT_CRON = "0 0 * * *";
 const DEFAULT_RETENTION_DAYS = 30;
 
+/**
+ * @description Handles overwrites for service orchestration.
+ * @param overwrites - Input overwrites required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function serializeOverwrites(overwrites: PermissionOverwrites[]): GuildBackupOverwrite[] {
   return overwrites.map((ow) => ({
     id: ow.id,
@@ -31,6 +40,11 @@ function serializeOverwrites(overwrites: PermissionOverwrites[]): GuildBackupOve
   }));
 }
 
+/**
+ * @description Builds channel snapshot for service orchestration.
+ * @param channel - Input channel required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildChannelSnapshot(channel: GuildBasedChannel | AnyThreadChannel): GuildBackupChannel {
   const permissionOverwrites =
     "permissionOverwrites" in channel
@@ -66,7 +80,11 @@ export default class GuildBackupService {
   private running = false;
   private retryTimer: NodeJS.Timeout | null = null;
 
-  constructor(private client: CustomClient) {
+    /**
+ * @description Initializes GuildBackupService with dependencies required for service orchestration.
+ * @param client - Input client required to run this routine.
+ */
+constructor(private client: CustomClient) {
     const cfg = this.client.config.guildBackup;
     if (!cfg?.enabled) {
       logger.info("[GuildBackup] Backup disabled in config.");
@@ -100,7 +118,12 @@ export default class GuildBackupService {
     }
   }
 
-  public async runBackup(source: "scheduled" | "startup" | "manual" = "scheduled") {
+    /**
+ * @description Runs backup for service orchestration.
+ * @param source - Input source required to run the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async runBackup(source: "scheduled" | "startup" | "manual" = "scheduled") {
     if (this.running) return;
     this.running = true;
 
@@ -149,7 +172,12 @@ export default class GuildBackupService {
     }
   }
 
-  private async pruneBackups(guildId: string) {
+    /**
+ * @description Handles backups for service orchestration.
+ * @param guildId - Input guild id required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+private async pruneBackups(guildId: string) {
     const cfg = this.client.config.guildBackup;
     if (!cfg?.enabled) return;
 
@@ -165,7 +193,12 @@ export default class GuildBackupService {
     }
   }
 
-  private async buildSnapshot(guild: Guild): Promise<GuildBackupData> {
+    /**
+ * @description Builds snapshot for service orchestration.
+ * @param guild - Input guild required to build the required output.
+ * @returns Resolves when the routine has finished.
+ */
+private async buildSnapshot(guild: Guild): Promise<GuildBackupData> {
     const cfg = this.client.config.guildBackup;
     const includeThreads = cfg?.includeThreads ?? false;
     const includeBots = cfg?.includeBots ?? true;
@@ -285,7 +318,13 @@ export default class GuildBackupService {
     };
   }
 
-  private scheduleRetry(source: "scheduled" | "startup" | "manual", delayMs: number) {
+    /**
+ * @description Handles retry for service orchestration.
+ * @param source - Input source required to run this routine.
+ * @param delayMs - Input delay ms required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+private scheduleRetry(source: "scheduled" | "startup" | "manual", delayMs: number) {
     if (this.retryTimer) {
       clearTimeout(this.retryTimer);
     }
@@ -299,6 +338,12 @@ export default class GuildBackupService {
   }
 }
 
+/**
+ * @description Retrieves retry delay ms for service orchestration.
+ * @param err - Input err required to retrieve the required data.
+ * @param fallbackMs - Input fallback ms required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getRetryDelayMs(err: unknown, fallbackMs: number): number {
   const anyErr = err as { name?: string; message?: string };
   if (anyErr?.name !== "GatewayRateLimitError" && !/rate limit/i.test(anyErr?.message ?? "")) {

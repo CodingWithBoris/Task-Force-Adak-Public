@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/syncRosterFromRoles.ts
+ * @description Provides the sync roster from roles maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import { Client, GatewayIntentBits, GuildMember } from "discord.js";
 import mongoose from "mongoose";
 import IConfig from "../base/interfaces/IConfig";
@@ -27,6 +31,10 @@ const DEFAULT_DELAY_MS = 200;
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Parses args for maintenance script execution.
+ * @returns Returns the computed result for this routine.
+ */
 function parseArgs(): ArgMap {
   const args: ArgMap = {};
   const parts = process.argv.slice(2);
@@ -45,19 +53,39 @@ function parseArgs(): ArgMap {
   return args;
 }
 
+/**
+ * @description Handles label for maintenance script execution.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeLabel(input?: string | null): string {
   return (input ?? "").trim().toLowerCase();
 }
 
+/**
+ * @description Handles company for maintenance script execution.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeCompany(input?: string | null): string | null {
   return normalizeCompanyKey(input) ?? (input ? normalizeLabel(input) : null);
 }
 
+/**
+ * @description Handles display name for maintenance script execution.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function cleanDisplayName(input: string): string {
   const cleaned = stripPrefix(input);
   return cleaned || input.trim();
 }
 
+/**
+ * @description Builds company roles for maintenance script execution.
+ * @param cfg - Input cfg required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildCompanyRoles(cfg: IConfig): CompanyRoleInfo[] {
   const entries = Object.entries(cfg.companies ?? cfg.Companies ?? {});
   return entries
@@ -69,6 +97,11 @@ function buildCompanyRoles(cfg: IConfig): CompanyRoleInfo[] {
     .filter((entry) => entry.roleId && entry.key);
 }
 
+/**
+ * @description Builds platoon roles for maintenance script execution.
+ * @param cfg - Input cfg required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildPlatoonRoles(cfg: IConfig): PlatoonRoleInfo[] {
   const platoons = cfg.platoons ?? {};
   const roles: PlatoonRoleInfo[] = [];
@@ -84,6 +117,12 @@ function buildPlatoonRoles(cfg: IConfig): PlatoonRoleInfo[] {
   return roles;
 }
 
+/**
+ * @description Resolves company from roles for maintenance script execution.
+ * @param member - Input member required to resolve runtime values.
+ * @param companyRoles - Input company roles required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolveCompanyFromRoles(
   member: GuildMember,
   companyRoles: CompanyRoleInfo[]
@@ -96,6 +135,13 @@ function resolveCompanyFromRoles(
   return matches[0]?.label ?? null;
 }
 
+/**
+ * @description Resolves platoon from roles for maintenance script execution.
+ * @param member - Input member required to resolve runtime values.
+ * @param platoonRoles - Input platoon roles required to resolve runtime values.
+ * @param companyLabel - Input company label required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolvePlatoonFromRoles(
   member: GuildMember,
   platoonRoles: PlatoonRoleInfo[],
@@ -137,6 +183,12 @@ function resolvePlatoonFromRoles(
   return matches[0];
 }
 
+/**
+ * @description Handles primary role for maintenance script execution.
+ * @param member - Input member required to run this routine.
+ * @param cfg - Input cfg required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function determinePrimaryRole(member: GuildMember, cfg: IConfig): string {
   const roleOrder = cfg.roleOrder ?? [];
   const roleRoles = cfg.roleRoles ?? {};
@@ -152,6 +204,12 @@ function determinePrimaryRole(member: GuildMember, cfg: IConfig): string {
   return "Member";
 }
 
+/**
+ * @description Handles class for maintenance script execution.
+ * @param member - Input member required to run this routine.
+ * @param cfg - Input cfg required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function determineClass(member: GuildMember, cfg: IConfig): string {
   const classRoles = cfg.classRoles ?? {};
   for (const [name, roleId] of Object.entries(classRoles)) {
@@ -162,6 +220,12 @@ function determineClass(member: GuildMember, cfg: IConfig): string {
   return "Unassigned";
 }
 
+/**
+ * @description Handles rank for maintenance script execution.
+ * @param member - Input member required to run this routine.
+ * @param cfg - Input cfg required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function determineRank(member: GuildMember, cfg: IConfig): string | null {
   const rankOrder = cfg.rankOrder ?? cfg.RankOrder ?? [];
   const rankRoles = cfg.rankRoles ?? cfg.RankSystem ?? {};
@@ -182,10 +246,19 @@ function determineRank(member: GuildMember, cfg: IConfig): string | null {
   return null;
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @param ms - Input ms required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const args = parseArgs();
   const guildId = typeof args.guild === "string" ? args.guild : config.guildId;

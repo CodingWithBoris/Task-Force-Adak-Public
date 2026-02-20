@@ -1,3 +1,7 @@
+/**
+ * @file src/base/interfaces/ICommand.ts
+ * @description Declares the i command interface contract used to enforce consistent typing and module boundaries across TF-A code.
+ */
 import { AutocompleteInteraction, ChatInputCommandInteraction } from "discord.js";
 import CustomClient from "../classes/CustomClient";
 import Category from "../enums/Category";

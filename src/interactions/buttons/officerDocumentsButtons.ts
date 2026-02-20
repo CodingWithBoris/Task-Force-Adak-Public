@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/buttons/officerDocumentsButtons.ts
+ * @description Defines interaction handling for officer documents buttons, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import { ButtonInteraction, MessageFlagsBitField } from "discord.js";
 import CustomClient from "../../base/classes/CustomClient";
 import OfficerDocumentModel, { OfficerDocumentSection } from "../../base/schemas/OfficerDocument";
@@ -10,11 +14,22 @@ const PAGE_SIZE = 10;
 
 const SECTION_KEYS = new Set<OfficerDocumentSection>(["training", "event", "company", "other"]);
 
+/**
+ * @description Checks whether valid section meets expected conditions for interaction handling.
+ * @param value - Input value required to evaluate the current condition.
+ * @returns True when the check passes; otherwise false.
+ */
 function isValidSection(value?: string | null): value is OfficerDocumentSection {
   if (!value) return false;
   return SECTION_KEYS.has(value as OfficerDocumentSection);
 }
 
+/**
+ * @description Handles page for interaction handling.
+ * @param value - Input value required to run this routine.
+ * @param totalPages - Input total pages required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function clampPage(value: number, totalPages: number): number {
   if (!Number.isFinite(value)) return 0;
   if (value < 0) return 0;
@@ -22,6 +37,12 @@ function clampPage(value: number, totalPages: number): number {
   return value;
 }
 
+/**
+ * @description Handles officer documents button for interaction handling.
+ * @param client - Input client required to handle this routine.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function handleOfficerDocumentsButton(
   client: CustomClient,
   interaction: ButtonInteraction

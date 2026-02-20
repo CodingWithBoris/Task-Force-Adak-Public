@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/testEventQuotaReport.ts
+ * @description Provides the test event quota report maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import { Client, Events, GatewayIntentBits, GuildTextBasedChannel } from "discord.js";
 import logger from "../utils/logger";
 import IConfig from "../base/interfaces/IConfig";
@@ -9,6 +13,10 @@ type WeekStart = "monday" | "sunday";
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const token =
     process.env.TOKEN ||
@@ -115,6 +123,11 @@ main().catch((err) => {
   process.exit(1);
 });
 
+/**
+ * @description Builds eligible role ids for maintenance script execution.
+ * @param config - Input config required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildEligibleRoleIds(config: IConfig): string[] {
   const fromLogRoles = (config.logRoleIds ?? []).filter(Boolean);
   if (fromLogRoles.length) return fromLogRoles;
@@ -127,6 +140,12 @@ function buildEligibleRoleIds(config: IConfig): string[] {
   ].filter((id): id is string => Boolean(id));
 }
 
+/**
+ * @description Retrieves week range for maintenance script execution.
+ * @param date - Input date required to retrieve the required data.
+ * @param weekStartsOn - Input week starts on required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getWeekRange(date: Date, weekStartsOn: WeekStart) {
   const start = new Date(date);
   const day = start.getDay();
@@ -141,6 +160,12 @@ function getWeekRange(date: Date, weekStartsOn: WeekStart) {
   return { start, end };
 }
 
+/**
+ * @description Handles mentions for maintenance script execution.
+ * @param mentions - Input mentions required to run this routine.
+ * @param maxLength - Input max length required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function chunkMentions(mentions: string[], maxLength = 1800): string[] {
   const chunks: string[] = [];
   let current = "";

@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/case/case.investigator.add.ts
+ * @description Implements the case investigator add command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   CacheType,
   ChatInputCommandInteraction,
@@ -5,18 +9,27 @@ import {
 } from "discord.js";
 import SubCommand from "../../base/classes/SubCommand";
 import CustomClient from "../../base/classes/CustomClient";
-import InvestigatorProfileModel from "../../base/schemas/InvestigatorProfile";
+import EmailProfileModel from "../../base/schemas/EmailProfile";
 import { getInvestigatorAdminRoleIds } from "../../utils/caseConfig";
 import logger from "../../utils/logger";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 
 export default class CaseInvestigatorAddSubcommand extends SubCommand {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes CaseInvestigatorAddSubcommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, { name: "case.investigator.add" });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply({
         content: "This command can only be used in a server.",
@@ -58,14 +71,14 @@ export default class CaseInvestigatorAddSubcommand extends SubCommand {
     }
 
     try {
-      const existing = await InvestigatorProfileModel.findOne({ discordId }).exec();
+      const existing = await EmailProfileModel.findOne({ discordId }).exec();
       if (existing) {
         if (!existing.emails.includes(email)) {
           existing.emails.push(email);
           await existing.save();
         }
       } else {
-        await InvestigatorProfileModel.create({
+        await EmailProfileModel.create({
           discordId,
           emails: [email],
         });

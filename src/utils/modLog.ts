@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/modLog.ts
+ * @description Provides reusable mod log utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import { ContainerBuilder, MessageFlagsBitField, TextChannel } from "discord.js";
 import CustomClient from "../base/classes/CustomClient";
 import logger from "./logger";
@@ -19,6 +23,12 @@ export type ModLogPayload =
       flags?: number;
     };
 
+/**
+ * @description Retrieves mod log channel id for shared utility behavior.
+ * @param client - Input client required to retrieve the required data.
+ * @param key - Input key required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getModLogChannelId(client: CustomClient, key: ModLogKey): string | null {
   const map = client.config.modLogChannelIds;
   if (!map) return null;
@@ -26,6 +36,13 @@ export function getModLogChannelId(client: CustomClient, key: ModLogKey): string
   return id ? String(id) : null;
 }
 
+/**
+ * @description Sends mod log for shared utility behavior.
+ * @param client - Input client required to send outgoing data.
+ * @param key - Input key required to send outgoing data.
+ * @param payload - Input payload required to send outgoing data.
+ * @returns True when the check passes; otherwise false.
+ */
 export async function sendModLog(
   client: CustomClient,
   key: ModLogKey,

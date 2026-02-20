@@ -1,3 +1,7 @@
+/**
+ * @file src/events/guild/MemberLeave.ts
+ * @description Handles the member leave event pipeline for guild-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import { ContainerBuilder, Events, GuildMember, SeparatorBuilder, TextDisplayBuilder } from "discord.js";
 import Event from "../../base/classes/Event";
 import CustomClient from "../../base/classes/CustomClient";
@@ -6,7 +10,11 @@ import logger from "../../utils/logger";
 import { sendModLog } from "../../utils/modLog";
 
 export default class MemberLeaveEvent extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes MemberLeaveEvent with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.GuildMemberRemove,
       description: "Mark roster entry as Left when a member leaves the guild",
@@ -14,7 +22,12 @@ export default class MemberLeaveEvent extends Event {
     });
   }
 
-  public async Execute(member: GuildMember) {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param member - Input member required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(member: GuildMember) {
     const client = this.client as CustomClient;
     const goodbyeChannelId = client.config.goodbyeChannelId;
 

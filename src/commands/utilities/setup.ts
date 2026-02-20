@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/utilities/setup.ts
+ * @description Implements the setup command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import { ApplicationCommandOptionType, PermissionFlagsBits } from "discord.js";
 import Command from "../../base/classes/Command";
 import CustomClient from "../../base/classes/CustomClient";
@@ -56,7 +60,11 @@ const CIVILIAN_SETUP_OPTIONS = [
 ];
 
 export default class SetupCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes SetupCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "setup",
       description: "Set up your EID profile (name + photo).",

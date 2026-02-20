@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/log/log.ts
+ * @description Implements the log command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 // src/commands/log/log.ts
 import {
   ChatInputCommandInteraction,
@@ -9,6 +13,11 @@ import CustomClient from "../../base/classes/CustomClient";
 import Category from "../../base/enums/Category";
 import IConfig from "../../base/interfaces/IConfig";
 
+/**
+ * @description Retrieves allowed log role ids for command processing.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getAllowedLogRoleIds(config: IConfig): string[] {
   // Pull from config to keep log permissions centralized.
   const ids = config.logRoleIds ?? [];
@@ -16,7 +25,11 @@ export function getAllowedLogRoleIds(config: IConfig): string[] {
 }
 
 export default class LogCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes LogCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "log",
       description: "Main logging command with multiple subcommands",

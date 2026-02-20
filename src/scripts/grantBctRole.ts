@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/grantBctRole.ts
+ * @description Provides the grant bct role maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import { Client, GatewayIntentBits, GuildMember } from "discord.js";
 import IConfig from "../base/interfaces/IConfig";
 import logger from "../utils/logger";
@@ -11,6 +15,10 @@ const DEFAULT_DELAY_MS = 200;
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Parses args for maintenance script execution.
+ * @returns Returns the computed result for this routine.
+ */
 function parseArgs(): ArgMap {
   const args: ArgMap = {};
   const parts = process.argv.slice(2);
@@ -29,10 +37,20 @@ function parseArgs(): ArgMap {
   return args;
 }
 
+/**
+ * @description Handles label for maintenance script execution.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeLabel(input?: string | null): string {
   return (input ?? "").trim();
 }
 
+/**
+ * @description Retrieves above pvt role ids for maintenance script execution.
+ * @param cfg - Input cfg required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getAbovePvtRoleIds(cfg: IConfig): Set<string> {
   const rankOrderRaw = cfg.rankOrder ?? cfg.RankOrder ?? [];
   const rankRoles = cfg.rankRoles ?? cfg.RankSystem ?? {};
@@ -56,10 +74,19 @@ function getAbovePvtRoleIds(cfg: IConfig): Set<string> {
   return ids;
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @param ms - Input ms required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const args = parseArgs();
   const guildId = typeof args.guild === "string" ? args.guild : config.guildId;

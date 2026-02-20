@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/caseMessages.ts
+ * @description Provides reusable case messages utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -18,15 +22,31 @@ const STATUS_LABELS: Record<string, string> = {
   Reported: "Reported to PL5",
 };
 
+/**
+ * @description Formats case type for shared utility behavior.
+ * @param type - Input type required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatCaseType(type: CaseType): string {
   return type === "External" ? "External Affairs" : "Foreign Affairs";
 }
 
+/**
+ * @description Formats investigators for shared utility behavior.
+ * @param ids - Input ids required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatInvestigators(ids: string[]): string {
   if (!ids.length) return "* None";
   return ids.map((id) => `* <@${id}>`).join("\n");
 }
 
+/**
+ * @description Builds case review container for shared utility behavior.
+ * @param record - Input record required to build the required output.
+ * @param guildName - Input guild name required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildCaseReviewContainer(
   record: IInvestigationCase,
   guildName: string,
@@ -49,6 +69,11 @@ export function buildCaseReviewContainer(
   return new ContainerBuilder().addTextDisplayComponents(body);
 }
 
+/**
+ * @description Builds case review action row for shared utility behavior.
+ * @param caseId - Input case id required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildCaseReviewActionRow(caseId: string): ActionRowBuilder<ButtonBuilder> {
   const accept = new ButtonBuilder()
     .setCustomId(`case_review:accept:${caseId}`)
@@ -61,6 +86,12 @@ export function buildCaseReviewActionRow(caseId: string): ActionRowBuilder<Butto
   return new ActionRowBuilder<ButtonBuilder>().addComponents(accept, reject);
 }
 
+/**
+ * @description Builds case forum container for shared utility behavior.
+ * @param record - Input record required to build the required output.
+ * @param guildName - Input guild name required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildCaseForumContainer(
   record: IInvestigationCase,
   guildName: string,
@@ -88,6 +119,11 @@ export function buildCaseForumContainer(
   return new ContainerBuilder().addTextDisplayComponents(body);
 }
 
+/**
+ * @description Builds case forum action rows for shared utility behavior.
+ * @param caseId - Input case id required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildCaseForumActionRows(caseId: string): ActionRowBuilder<ButtonBuilder>[] {
   const claim = new ButtonBuilder()
     .setCustomId(`case_forum:claim:${caseId}`)

@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/modals/ticketModals.ts
+ * @description Defines interaction handling for ticket modals, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 // src/interactions/modals/ticketModals.ts
 import {
   ModalSubmitInteraction,
@@ -12,12 +16,23 @@ import CustomClient from "../../base/classes/CustomClient";
 import TicketModel from "../../base/schemas/Ticket";
 import { getNextTicketId, collectDepartmentRoleIds } from "../../utils/ticketUtils";
 import logger from "../../utils/logger";
-import { buildFeedbackPayload } from "../../utils/feedback";
+import { buildMessagePayload } from "../../utils/messages";
 
+/**
+ * @description Handles channel name for interaction handling.
+ * @param name - Input name required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function sanitizeChannelName(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 90);
 }
 
+/**
+ * @description Handles ticket modal for interaction handling.
+ * @param client - Input client required to handle this routine.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Resolves when the routine has finished.
+ */
 export async function handleTicketModal(client: CustomClient, interaction: ModalSubmitInteraction) {
   try {
     // customId: ticket_modal_<type>_<userid>
@@ -28,7 +43,7 @@ export async function handleTicketModal(client: CustomClient, interaction: Modal
     // ensure only the owner interacts (modals are normally limited but double-check)
     if (modalOwnerId && modalOwnerId !== interaction.user.id) {
       await interaction.reply({
-        ...buildFeedbackPayload({
+        ...buildMessagePayload({
           tone: "error",
           title: "Not For You",
           body: "This modal was not intended for you.",
@@ -191,7 +206,7 @@ export async function handleTicketModal(client: CustomClient, interaction: Modal
     await channel.send({ content: `Ticket created by <@${interaction.user.id}>`, embeds: [embed], components: [row] });
 
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Ticket Created",
         body: `Ticket created: ${channel}`,
@@ -201,7 +216,7 @@ export async function handleTicketModal(client: CustomClient, interaction: Modal
     logger.error("[TICKET MODAL] Error", e);
     try {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "error",
           title: "Ticket Creation Failed",
           body: "An error occurred while creating the ticket.",

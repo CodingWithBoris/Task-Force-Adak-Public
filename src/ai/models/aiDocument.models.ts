@@ -1,3 +1,7 @@
+/**
+ * @file src/ai/models/aiDocument.models.ts
+ * @description Defines the ai document models persistence model for AI-related state and history used by TF-A assistant workflows.
+ */
 // src/ai/models/aiDocument.models.ts
 import { Schema, model, Document } from "mongoose";
 

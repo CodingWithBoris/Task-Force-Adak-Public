@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/moderations/mod.ts
+ * @description Implements the mod command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 // src/commands/mod/mod.ts
 import {
   ApplicationCommandOptionType,
@@ -8,7 +12,11 @@ import CustomClient from "../../base/classes/CustomClient";
 import Category from "../../base/enums/Category";
 
 export default class ModCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes ModCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "mod",
       description: "Moderation command group for managing infractions and notes.",

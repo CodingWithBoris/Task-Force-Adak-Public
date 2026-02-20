@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/channelHierarchy.ts
+ * @description Provides the channel hierarchy maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import {
   ChannelType,
   Client,
@@ -38,6 +42,10 @@ type CategoryInfo = {
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Parses args for maintenance script execution.
+ * @returns Returns the computed result for this routine.
+ */
 function parseArgs(): ArgMap {
   const args: ArgMap = {};
   const parts = process.argv.slice(2);
@@ -56,6 +64,11 @@ function parseArgs(): ArgMap {
   return args;
 }
 
+/**
+ * @description Handles for ready for maintenance script execution.
+ * @param client - Input client required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function waitForReady(client: Client): Promise<void> {
   if (client.isReady()) return;
   await new Promise<void>((resolve) => {
@@ -63,6 +76,11 @@ async function waitForReady(client: Client): Promise<void> {
   });
 }
 
+/**
+ * @description Retrieves channel kind label for maintenance script execution.
+ * @param type - Input type required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getChannelKindLabel(type: ChannelType): string {
   switch (type) {
     case ChannelType.GuildText:
@@ -80,6 +98,11 @@ function getChannelKindLabel(type: ChannelType): string {
   }
 }
 
+/**
+ * @description Handles sorted by position for maintenance script execution.
+ * @param items - Input items required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function toSortedByPosition<T extends { position: number; name: string }>(items: T[]): T[] {
   return [...items].sort((a, b) => {
     if (a.position !== b.position) return a.position - b.position;
@@ -87,6 +110,11 @@ function toSortedByPosition<T extends { position: number; name: string }>(items:
   });
 }
 
+/**
+ * @description Formats thread label for maintenance script execution.
+ * @param thread - Input thread required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatThreadLabel(thread: ThreadInfo): string {
   const flags = [thread.archived ? "archived" : null, thread.locked ? "locked" : null]
     .filter(Boolean)
@@ -94,6 +122,13 @@ function formatThreadLabel(thread: ThreadInfo): string {
   return flags ? `${thread.name} (${thread.id}) [${flags}]` : `${thread.name} (${thread.id})`;
 }
 
+/**
+ * @description Handles archived threads for maintenance script execution.
+ * @param channel - Input channel required to run this routine.
+ * @param threadByParent - Input thread by parent required to run this routine.
+ * @param seenThreadIds - Input seen thread ids required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function collectArchivedThreads(
   channel: GuildBasedChannel,
   threadByParent: Map<string, ThreadInfo[]>,
@@ -103,7 +138,12 @@ async function collectArchivedThreads(
   const manager: any = (channel as any).threads;
   if (!manager) return;
 
-  const pushThreads = (threads: ThreadChannel[]) => {
+    /**
+ * @description Handles threads for maintenance script execution.
+ * @param threads - Input threads required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+const pushThreads = (threads: ThreadChannel[]) => {
     for (const thread of threads) {
       if (!thread.parentId) continue;
       if (seenThreadIds.has(thread.id)) continue;
@@ -135,6 +175,10 @@ async function collectArchivedThreads(
   }
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const args = parseArgs();
   const guildId = typeof args.guild === "string" ? args.guild : config.guildId;

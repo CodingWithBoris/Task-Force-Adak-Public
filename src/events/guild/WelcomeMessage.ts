@@ -1,3 +1,7 @@
+/**
+ * @file src/events/guild/WelcomeMessage.ts
+ * @description Handles the welcome message event pipeline for guild-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import Event from "../../base/classes/Event";
 import CustomClient from "../../base/classes/CustomClient";
 import {
@@ -19,7 +23,11 @@ import {
 import logger from "../../utils/logger";
 
 export default class WelcomeMessage extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes WelcomeMessage with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.GuildMemberAdd,
       description: "Sends a welcome message whenever someone joins.",
@@ -27,7 +35,12 @@ export default class WelcomeMessage extends Event {
     });
   }
 
-  public async Execute(member: GuildMember) {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param member - Input member required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(member: GuildMember) {
     try {
       const client = this.client as CustomClient;
       const unverifiedRoleId = client.config.UnverifiedRoleId;

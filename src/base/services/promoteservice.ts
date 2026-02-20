@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/promoteservice.ts
+ * @description Provides the promoteservice service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 // src/services/PromotionService.ts
 import { GuildMember } from "discord.js";
 import RosterEntryModel, { IRosterEntry } from "../schemas/RosterEntry";
@@ -8,19 +12,32 @@ import { canonicalizeRank, storageKeyForRank } from "../../utils/ranks";
 export default class PromotionService {
   private config: IConfig;
 
-  constructor(private client: CustomClient) {
+    /**
+ * @description Initializes PromotionService with dependencies required for service orchestration.
+ * @param client - Input client required to run this routine.
+ */
+constructor(private client: CustomClient) {
     this.config = client.config;
   }
 
-  private getRankRoleId(rank: string): string | undefined {
+    /**
+ * @description Retrieves rank role id for service orchestration.
+ * @param rank - Input rank required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
+private getRankRoleId(rank: string): string | undefined {
     return this.config.rankRoles?.[rank] ?? this.config.RankSystem?.[rank];
   }
 
-  /**
-   * Promote a single member by one step using promotionPaths.
-   *
-   * @param skipCooldown if true, ignores the “Less than 7 days” rule
-   * @param force if true, bypasses lock/eligibility checks
+    /**
+   * @description Handles single for service orchestration.
+   * @param member - Input member required to run this routine.
+   * @param department - Input department required to run this routine.
+   * @param notes - Input notes required to run this routine.
+   * @param chosenNext - Input chosen next required to run this routine.
+   * @param skipCooldown - Input skip cooldown required to run this routine.
+   * @param force - Input force required to run this routine.
+   * @returns Resolves when the routine has finished.
    */
   public async promoteSingle(
     member: GuildMember,
@@ -94,9 +111,12 @@ export default class PromotionService {
     return { previous: previousRank, next: nextRank };
   }
 
-  /**
-   * Demote a single member by one step (inverse of promotion).
-   * No cooldown enforcement here.
+    /**
+   * @description Handles single for service orchestration.
+   * @param member - Input member required to run this routine.
+   * @param chosenPrevious - Input chosen previous required to run this routine.
+   * @param notes - Input notes required to run this routine.
+   * @returns Resolves when the routine has finished.
    */
   public async demoteSingle(
     member: GuildMember,

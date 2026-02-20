@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/CaseService.ts
+ * @description Provides the case service service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import {
   ForumChannel,
   ThreadAutoArchiveDuration,
@@ -13,8 +17,11 @@ import CustomClient from "../classes/CustomClient";
 import logger from "../../utils/logger";
 
 export default class CaseService {
-  /**
-   * Records an infraction: creates or updates a forum thread in the internalCase channel.
+    /**
+   * @description Handles infraction for service orchestration.
+   * @param client - Input client required to run this routine.
+   * @param payload - Input payload required to run this routine.
+   * @returns Completes after applying side effects for this routine.
    */
   public static async recordInfraction(
     client: CustomClient,
@@ -65,7 +72,11 @@ export default class CaseService {
     await record.save();
 
     // Build parent embed
-    const buildParentEmbed = () => {
+        /**
+ * @description Builds parent embed for service orchestration.
+ * @returns Returns the computed result for this routine.
+ */
+const buildParentEmbed = () => {
       const e = new EmbedBuilder()
         .setTitle(`Case for ${targetUser.tag} (${targetId})`)
         .setDescription(

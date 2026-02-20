@@ -1,3 +1,7 @@
+/**
+ * @file src/events/client/TicketPanelPoster.ts
+ * @description Handles the ticket panel poster event pipeline for client-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import { ThumbnailBuilder } from '@discordjs/builders';
 // src/events/client/TicketPanelPoster.ts
 import Event from "../../base/classes/Event";
@@ -6,7 +10,11 @@ import CustomClient from "../../base/classes/CustomClient";
 import logger from "../../utils/logger";
 
 export default class TicketPanelPoster extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes TicketPanelPoster with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.ClientReady,
       description: "Posts the ticket select panel to the support channel (separate from Ready.ts).",
@@ -14,7 +22,11 @@ export default class TicketPanelPoster extends Event {
     });
   }
 
-  public async Execute() {
+    /**
+ * @description Executes the main routine for event handling.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute() {
     try {
       const client = this.client as CustomClient;
       const cfg = client.config;

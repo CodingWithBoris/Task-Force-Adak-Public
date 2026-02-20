@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/modals/application/index.ts
+ * @description Defines interaction handling for application module, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 export {
   APPLICATION_BUTTON_IDS,
   APPLICATION_MODAL_IDS,

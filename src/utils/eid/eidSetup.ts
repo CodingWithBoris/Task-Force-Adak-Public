@@ -1,15 +1,26 @@
+/**
+ * @file src/utils/eid/eidSetup.ts
+ * @description Provides reusable eid setup utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import { Attachment, CacheType, ChatInputCommandInteraction } from "discord.js";
+import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import EidProfileModel from "../../base/schemas/EidProfile";
 import { buildPersonaName, normalizePersona } from "./eid";
 import {
-  assertSizeWithinLimit,
   fetchBufferWithLimit,
-  FileTooLargeError,
-  formatBytes,
-  MAX_INBOUND_FILE_BYTES,
+  FileTooLargeError as FetchFileTooLargeError,
 } from "../fileLimits";
+import { InputValidator } from "../InputValidator";
+import {
+  ImageValidator,
+  FileTooLargeError as ImageFileTooLargeError,
+  InvalidImageError,
+} from "../ImageValidator";
+import { eidGenerationLimiter } from "../RateLimiter";
+import logger from "../logger";
+import AuditLog from "../AuditLog";
 
 type EidSetupKind = "military" | "civi" | "hunter" | "opfor";
 type EidSetupCivilian = {
@@ -18,111 +29,133 @@ type EidSetupCivilian = {
   placeOfBirth: string;
 };
 
-function isValidHttpUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
-function resolvePhotoExtension(sourceUrl: string, contentType?: string | null): string {
-  const type = contentType?.toLowerCase() ?? "";
-  if (type.startsWith("image/")) {
-    const ext = type.split("/")[1];
-    if (ext === "jpeg") return "jpg";
-    if (ext === "svg+xml") return "svg";
-    return ext;
-  }
-  const parsed = new URL(sourceUrl);
-  const match = parsed.pathname.match(/\.([a-z0-9]+)$/i);
-  return match ? match[1].toLowerCase() : "png";
-}
-
-async function downloadToLocal(
+/**
+ * @description Handles and validate image for shared utility behavior.
+ * @param userId - Input user id required to run this routine.
+ * @param kind - Input kind required to run this routine.
+ * @param sourceUrl - Input source url required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+async function downloadAndValidateImage(
   userId: string,
   kind: EidSetupKind,
   sourceUrl: string,
-  contentType?: string | null
 ): Promise<string> {
-  const { buffer, contentType: fetchedType } = await fetchBufferWithLimit(sourceUrl, MAX_INBOUND_FILE_BYTES);
-  const ext = resolvePhotoExtension(sourceUrl, contentType ?? fetchedType);
+  const { buffer } = await fetchBufferWithLimit(sourceUrl, 10 * 1024 * 1024);
+  const processedBuffer = await ImageValidator.validateAndProcess(buffer);
+
+  const hash = crypto
+    .createHash("sha256")
+    .update(`${userId}-${kind}-${Date.now()}`)
+    .digest("hex");
+  const filename = `${hash.substring(0, 16)}.jpg`;
+
   const dir = path.join(process.cwd(), "assets", "eid", "photos");
   await fs.mkdir(dir, { recursive: true });
-  const filename = `${userId}-${kind}.${ext}`;
   const outPath = path.join(dir, filename);
-  await fs.writeFile(outPath, buffer);
+  await fs.writeFile(outPath, processedBuffer);
+
   return path.join("assets", "eid", "photos", filename);
 }
 
+/**
+ * @description Handles eid setup for shared utility behavior.
+ * @param interaction - Input interaction required to handle this routine.
+ * @param kind - Input kind required to handle this routine.
+ * @param civilian - Input civilian required to handle this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function handleEidSetup(
   interaction: ChatInputCommandInteraction<CacheType>,
   kind: EidSetupKind,
-  civilian?: EidSetupCivilian
+  civilian?: EidSetupCivilian,
 ): Promise<void> {
+  if (!interaction.deferred && !interaction.replied) {
+    await interaction.deferReply({ ephemeral: true }).catch(() => {});
+  }
+
   const firstName = interaction.options.getString("first", true).trim();
   const lastName = interaction.options.getString("last", true).trim();
   const photoUrlInput = interaction.options.getString("photo", false)?.trim();
   const photoFile = interaction.options.getAttachment("photo_file", false) as Attachment | null;
 
-  if (!firstName || !lastName) {
-    await interaction.reply({
-      content: "Please provide both a first name and a last name.",
-      ephemeral: true,
+  const allowed = await eidGenerationLimiter.checkLimit(interaction.user.id, "eid_generation");
+  if (!allowed) {
+    const waitTime = Math.ceil(
+      eidGenerationLimiter.getRemainingTime(interaction.user.id, "eid_generation") / 1000,
+    );
+    await interaction.editReply({
+      content: `Rate limit exceeded. Please wait ${waitTime} seconds before trying again.`,
+    });
+    return;
+  }
+
+  const firstNameValidation = InputValidator.validateName(firstName);
+  if (!firstNameValidation.valid) {
+    await interaction.editReply({
+      content: `Invalid first name: ${firstNameValidation.error}`,
+    });
+    return;
+  }
+
+  const lastNameValidation = InputValidator.validateName(lastName);
+  if (!lastNameValidation.valid) {
+    await interaction.editReply({
+      content: `Invalid last name: ${lastNameValidation.error}`,
     });
     return;
   }
 
   if (!photoUrlInput && !photoFile) {
-    await interaction.reply({
+    await interaction.editReply({
       content: "Provide a photo link or upload an image file.",
-      ephemeral: true,
     });
     return;
   }
 
-  if (photoUrlInput && !isValidHttpUrl(photoUrlInput)) {
-    await interaction.reply({
-      content: "The photo must be a valid http(s) link to an image.",
-      ephemeral: true,
-    });
-    return;
+  if (photoUrlInput) {
+    const urlValidation = InputValidator.validateUrl(photoUrlInput);
+    if (!urlValidation.valid) {
+      await interaction.editReply({
+        content: urlValidation.error ?? "The photo must be a valid http(s) link to an image.",
+      });
+      return;
+    }
   }
 
   let storedPhotoPath: string;
   try {
     if (photoFile) {
-      if (typeof photoFile.size === "number") {
-        assertSizeWithinLimit(photoFile.size, MAX_INBOUND_FILE_BYTES);
-      }
-      if (photoFile.contentType && !photoFile.contentType.startsWith("image/")) {
-        await interaction.reply({
-          content: "That attachment is not an image. Please upload an image file.",
-          ephemeral: true,
-        });
+      const validation = ImageValidator.validateAttachment(photoFile);
+      if (!validation.valid) {
+        await interaction.editReply({ content: validation.error! });
         return;
       }
-      storedPhotoPath = await downloadToLocal(
+
+      storedPhotoPath = await downloadAndValidateImage(
         interaction.user.id,
         kind,
         photoFile.url,
-        photoFile.contentType ?? null
       );
     } else {
-      storedPhotoPath = await downloadToLocal(interaction.user.id, kind, photoUrlInput as string, null);
+      storedPhotoPath = await downloadAndValidateImage(
+        interaction.user.id,
+        kind,
+        photoUrlInput as string,
+      );
     }
   } catch (err) {
-    if (err instanceof FileTooLargeError) {
-      await interaction.reply({
-        content: `File too large. Max size is ${formatBytes(MAX_INBOUND_FILE_BYTES)}.`,
-        ephemeral: true,
-      });
+    if (err instanceof ImageFileTooLargeError || err instanceof FetchFileTooLargeError) {
+      await interaction.editReply({ content: err.message });
       return;
     }
-    await interaction.reply({
-      content: "Failed to download the photo. Please try a different image.",
-      ephemeral: true,
+    if (err instanceof InvalidImageError) {
+      await interaction.editReply({ content: err.message });
+      return;
+    }
+    logger.error("[EID] Image processing failed", err);
+    await interaction.editReply({
+      content: "Failed to process the image. Please try a different file.",
     });
     return;
   }
@@ -131,36 +164,49 @@ export async function handleEidSetup(
   const personaKey = normalizePersona(personaName);
   const updatePath = `profiles.${kind}`;
   const personaPath = `personas.${kind}.${personaKey}`;
+  const userId = interaction.user.id;
+  let profile = await EidProfileModel.findOne({ userId }).exec();
+  if (!profile) {
+    profile = new EidProfileModel({ userId });
+  }
 
-  await EidProfileModel.findOneAndUpdate(
-    { userId: interaction.user.id },
+  profile.set(`${updatePath}.firstName`, firstName);
+  profile.set(`${updatePath}.lastName`, lastName);
+  profile.set(`${updatePath}.photoUrl`, storedPhotoPath);
+
+  profile.set(`${personaPath}.persona`, personaName);
+  profile.set(`${personaPath}.firstName`, firstName);
+  profile.set(`${personaPath}.lastName`, lastName);
+  profile.set(`${personaPath}.photoUrl`, storedPhotoPath);
+  if (civilian) {
+    profile.set(`${personaPath}.civilian.sex`, civilian.sex);
+    profile.set(`${personaPath}.civilian.dateOfBirth`, civilian.dateOfBirth);
+    profile.set(`${personaPath}.civilian.placeOfBirth`, civilian.placeOfBirth);
+  }
+
+  if (!profile.firstName) profile.firstName = firstName;
+  if (!profile.lastName) profile.lastName = lastName;
+  if (!profile.photoUrl) profile.photoUrl = storedPhotoPath;
+
+  await profile.save();
+
+  await AuditLog.log(
+    interaction.user.id,
+    "eid_generated",
     {
-      $set: {
-        [`${updatePath}.firstName`]: firstName,
-        [`${updatePath}.lastName`]: lastName,
-        [`${updatePath}.photoUrl`]: storedPhotoPath,
-        [`${personaPath}.persona`]: personaName,
-        [`${personaPath}.firstName`]: firstName,
-        [`${personaPath}.lastName`]: lastName,
-        [`${personaPath}.photoUrl`]: storedPhotoPath,
-        ...(civilian
-          ? {
-              [`${personaPath}.civilian.sex`]: civilian.sex,
-              [`${personaPath}.civilian.dateOfBirth`]: civilian.dateOfBirth,
-              [`${personaPath}.civilian.placeOfBirth`]: civilian.placeOfBirth,
-            }
-          : {}),
-      },
-      $setOnInsert: { firstName, lastName, photoUrl: storedPhotoPath },
+      kind,
+      firstName,
+      lastName,
+      hasPhoto: true,
     },
-    { new: true, upsert: true, setDefaultsOnInsert: true }
-  ).exec();
+    interaction.guildId || undefined,
+    interaction.channelId,
+  );
 
-  await interaction.reply({
+  await interaction.editReply({
     content:
       `Saved your ${kind.toUpperCase()} EID profile.\n` +
-      `• Name: ${firstName} ${lastName}\n` +
-      `• Photo: stored locally`,
-    ephemeral: true,
+      `- Name: ${firstName} ${lastName}\n` +
+      `- Photo: stored locally`,
   });
 }

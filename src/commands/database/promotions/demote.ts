@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/database/promotions/demote.ts
+ * @description Implements the demote command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 // src/commands/demote.ts
 import {
   ChatInputCommandInteraction,
@@ -13,14 +17,18 @@ import PromotionService from "../../../base/services/promoteservice";
 import RosterEntryModel from "../../../base/schemas/RosterEntry";
 
 export default class DemoteCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes DemoteCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "demote",
       description: "Demote a single member by one rank step",
       category: Category.Utilities,
       default_member_permissions: PermissionFlagsBits.ManageRoles,
       dm_permission: false,
-      cooldown: 5,
+      cooldown: 0,
       options: [
         {
           name: "user",
@@ -44,7 +52,12 @@ export default class DemoteCommand extends Command {
     });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
     if (!interaction.guild) {
       return interaction.reply({
         content: "This command can only be used in a server.",

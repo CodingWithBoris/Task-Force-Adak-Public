@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/buttons/moderationButtons.ts
+ * @description Defines interaction handling for moderation buttons, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import {
   ButtonInteraction,
   ModalBuilder,
@@ -7,6 +11,12 @@ import {
 } from "discord.js";
 import CustomClient from "../../base/classes/CustomClient";
 
+/**
+ * @description Handles moderation button for interaction handling.
+ * @param client - Input client required to handle this routine.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Resolves when the routine has finished.
+ */
 export async function handleModerationButton(client: CustomClient, interaction: ButtonInteraction) {
   const [_, action, userId] = interaction.customId.split("_");
   const user = await client.users.fetch(userId);

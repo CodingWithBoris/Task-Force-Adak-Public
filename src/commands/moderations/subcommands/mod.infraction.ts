@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/moderations/subcommands/mod.infraction.ts
+ * @description Implements the mod infraction command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   ChatInputCommandInteraction,
   ButtonBuilder,
@@ -17,11 +21,20 @@ import UserModeration from "../../../base/schemas/UserModeration";
 import { isInvestigationMember } from "../../../utils/investigationAccess";
 
 export default class ModInfraction extends SubCommand {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes ModInfraction with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, { name: "mod.infraction" });
   }
 
-  async Execute(interaction: ChatInputCommandInteraction) {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+async Execute(interaction: ChatInputCommandInteraction) {
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply({
         content: "This command can only be used in a server.",

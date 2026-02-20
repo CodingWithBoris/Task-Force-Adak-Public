@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/unitConfig.ts
+ * @description Provides reusable unit config utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import { ApplicationCommandOptionChoiceData } from "discord.js";
 import IConfig from "../base/interfaces/IConfig";
 
@@ -28,6 +32,11 @@ const COMPANY_ALIASES: Record<string, string> = {
   reserves: "reserves",
 };
 
+/**
+ * @description Handles label for shared utility behavior.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeLabel(input?: string | null): string | null {
   if (!input) return null;
   const trimmed = input.trim();
@@ -35,17 +44,32 @@ function normalizeLabel(input?: string | null): string | null {
   return trimmed.toLowerCase();
 }
 
+/**
+ * @description Handles company key for shared utility behavior.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 export function normalizeCompanyKey(input?: string | null): string | null {
   const normalized = normalizeLabel(input);
   if (!normalized) return null;
   return COMPANY_ALIASES[normalized] ?? normalized;
 }
 
+/**
+ * @description Retrieves company entries for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getCompanyEntries(config: IConfig): Array<[string, string]> {
   const map = config.companies ?? config.Companies ?? {};
   return Object.entries(map).map(([name, roleId]) => [name, String(roleId)]);
 }
 
+/**
+ * @description Builds company map for shared utility behavior.
+ * @param config - Input config required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildCompanyMap(config: IConfig): Record<string, CompanyInfo> {
   const map: Record<string, CompanyInfo> = {};
   for (const [label, roleId] of getCompanyEntries(config)) {
@@ -56,6 +80,11 @@ export function buildCompanyMap(config: IConfig): Record<string, CompanyInfo> {
   return map;
 }
 
+/**
+ * @description Builds company choices for shared utility behavior.
+ * @param config - Input config required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildCompanyChoices(config: IConfig): ApplicationCommandOptionChoiceData<string>[] {
   const map = buildCompanyMap(config);
   const choices = Object.values(map).map(({ label }) => ({ name: label, value: label }));
@@ -68,6 +97,12 @@ export function buildCompanyChoices(config: IConfig): ApplicationCommandOptionCh
   return choices;
 }
 
+/**
+ * @description Resolves company info for shared utility behavior.
+ * @param config - Input config required to resolve runtime values.
+ * @param input - Input input required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 export function resolveCompanyInfo(config: IConfig, input?: string | null): CompanyInfo | null {
   const key = normalizeCompanyKey(input);
   if (!key) return null;
@@ -75,6 +110,12 @@ export function resolveCompanyInfo(config: IConfig, input?: string | null): Comp
   return map[key] ?? null;
 }
 
+/**
+ * @description Resolves platoon company key for shared utility behavior.
+ * @param platoons - Input platoons required to resolve runtime values.
+ * @param companyLabel - Input company label required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolvePlatoonCompanyKey(
   platoons: Record<string, Record<string, string>>,
   companyLabel: string
@@ -90,10 +131,22 @@ function resolvePlatoonCompanyKey(
   return null;
 }
 
+/**
+ * @description Retrieves platoon map for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getPlatoonMap(config: IConfig): Record<string, Record<string, string>> {
   return config.platoons ?? {};
 }
 
+/**
+ * @description Builds platoon choices for shared utility behavior.
+ * @param config - Input config required to build the required output.
+ * @param companyLabel - Input company label required to build the required output.
+ * @param includeDefaultIfEmpty - Input include default if empty required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildPlatoonChoices(
   config: IConfig,
   companyLabel?: string | null,
@@ -121,6 +174,13 @@ export function buildPlatoonChoices(
   return entries;
 }
 
+/**
+ * @description Resolves platoon info for shared utility behavior.
+ * @param config - Input config required to resolve runtime values.
+ * @param companyLabel - Input company label required to resolve runtime values.
+ * @param platoonLabel - Input platoon label required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 export function resolvePlatoonInfo(
   config: IConfig,
   companyLabel: string,
@@ -143,6 +203,11 @@ export function resolvePlatoonInfo(
   return null;
 }
 
+/**
+ * @description Retrieves all platoon role ids for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getAllPlatoonRoleIds(config: IConfig): string[] {
   const platoons = getPlatoonMap(config);
   const ids: string[] = [];
@@ -154,6 +219,12 @@ export function getAllPlatoonRoleIds(config: IConfig): string[] {
   return ids;
 }
 
+/**
+ * @description Retrieves platoon role ids for company for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @param companyLabel - Input company label required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getPlatoonRoleIdsForCompany(config: IConfig, companyLabel: string): string[] {
   const platoons = getPlatoonMap(config);
   const companyKey = resolvePlatoonCompanyKey(platoons, companyLabel);

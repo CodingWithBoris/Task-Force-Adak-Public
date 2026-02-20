@@ -1,3 +1,7 @@
+/**
+ * @file src/base/classes/Command.ts
+ * @description Defines the command base class used to encapsulate reusable architecture behavior across TF-A commands and events.
+ */
 import { ChatInputCommandInteraction, AutocompleteInteraction, CacheType } from "discord.js";
 import Category from "../enums/Category";
 import ICommand from "../interfaces/ICommand";
@@ -14,7 +18,12 @@ export default class Command implements ICommand{
     cooldown: number;
     options: object;
     
-    constructor(client: CustomClient, options: ICommandOptions) {
+        /**
+ * @description Initializes Command with dependencies required for module execution.
+ * @param client - Input client required to run this routine.
+ * @param options - Input options required to run this routine.
+ */
+constructor(client: CustomClient, options: ICommandOptions) {
         this.client = client;
         this.name = options.name;
         this.description = options.description;
@@ -26,9 +35,19 @@ export default class Command implements ICommand{
     }
     
     
-    Execute(interaction: ChatInputCommandInteraction<CacheType>): void {
+        /**
+ * @description Executes the main routine for module execution.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+Execute(interaction: ChatInputCommandInteraction<CacheType>): void {
     }
-    AutoComplete(interaction: AutocompleteInteraction<CacheType>): void {
+        /**
+ * @description Handles complete for module execution.
+ * @param interaction - Input interaction required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+AutoComplete(interaction: AutocompleteInteraction<CacheType>): void {
     }
 
 }

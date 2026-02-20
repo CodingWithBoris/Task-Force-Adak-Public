@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/TrainingSyncService.ts
+ * @description Provides the training sync service service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import { google, sheets_v4 } from "googleapis";
 import path from "path";
 import cron from "node-cron";
@@ -10,6 +14,11 @@ import { getTrainingRoles } from "../../utils/trainingRoles";
 const DEFAULT_SHEET_NAME = "Training Database";
 const DEFAULT_CRON = "0 * * * *";
 
+/**
+ * @description Handles letter from index for service orchestration.
+ * @param idx - Input idx required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function columnLetterFromIndex(idx: number): string {
   let letter = "";
   while (idx > 0) {
@@ -21,6 +30,11 @@ function columnLetterFromIndex(idx: number): string {
 }
 
 // Force IDs to be stored as text to avoid scientific notation and precision loss.
+/**
+ * @description Handles text for service orchestration.
+ * @param value - Input value required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function sheetText(value?: string | number | null): string {
   if (value === undefined || value === null) return "";
   const text = String(value);
@@ -33,7 +47,11 @@ export default class TrainingSyncService {
   private spreadsheetId: string;
   private sheetName: string;
 
-  constructor(private client: CustomClient) {
+    /**
+ * @description Initializes TrainingSyncService with dependencies required for service orchestration.
+ * @param client - Input client required to run this routine.
+ */
+constructor(private client: CustomClient) {
     const keyFile = this.client.config.googleServiceAccountFile ?? "service-account.json";
     const keyPath = path.join(process.cwd(), "data", keyFile);
     const auth = new google.auth.GoogleAuth({
@@ -48,7 +66,11 @@ export default class TrainingSyncService {
     this.initialize().catch((err) => logger.error("TrainingSync initialization failed", err));
   }
 
-  private async initialize() {
+    /**
+ * @description Initializes runtime state for service orchestration.
+ * @returns Resolves when the routine has finished.
+ */
+private async initialize() {
     if (!this.spreadsheetId) {
       logger.warn("[TrainingSync] sheetDbId is missing in config.");
       return;
@@ -65,7 +87,11 @@ export default class TrainingSyncService {
     ));
   }
 
-  private async ensureSheetExists(): Promise<void> {
+    /**
+ * @description Ensures sheet exists for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async ensureSheetExists(): Promise<void> {
     const info = await this.sheetsApi.spreadsheets.get({
       spreadsheetId: this.spreadsheetId,
       fields: "sheets.properties",
@@ -89,7 +115,11 @@ export default class TrainingSyncService {
     });
   }
 
-  public async fullSync(): Promise<void> {
+    /**
+ * @description Handles sync for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async fullSync(): Promise<void> {
     const trainingRoles = getTrainingRoles(this.client.config);
     const trainingNames = Object.keys(trainingRoles);
     const header = ["Nickname", "Discord ID", ...trainingNames];

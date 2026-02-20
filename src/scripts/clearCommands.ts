@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/clearCommands.ts
+ * @description Provides the clear commands maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import { REST, Routes } from "discord.js";
 import logger from "../utils/logger";
 import IConfig from "../base/interfaces/IConfig";
@@ -7,6 +11,10 @@ type ClearMode = "guild" | "global" | "all";
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Parses mode for maintenance script execution.
+ * @returns Returns the computed result for this routine.
+ */
 function parseMode(): ClearMode {
   const args = process.argv.slice(2);
   const hasGuild = args.includes("--guild");
@@ -27,6 +35,10 @@ function parseMode(): ClearMode {
   return "guild";
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const token =
     process.env.TOKEN ||

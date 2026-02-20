@@ -1,5 +1,11 @@
+/**
+ * @file src/interactions/components/info/panelTemplate.ts
+ * @description Defines interaction handling for panel template, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 // src/interactions/components/info/panelTemplate.ts
 import {
+  ButtonBuilder,
+  ButtonStyle,
   ContainerBuilder,
   MediaGalleryBuilder,
   MediaGalleryItemBuilder,
@@ -27,11 +33,19 @@ export interface InfoPanelSection {
   heading?: string;
   body?: string;
   bullets?: string[];
+  button?: InfoPanelSectionButton;
+}
+
+export interface InfoPanelSectionButton {
+  label: string;
+  customId: string;
+  style?: ButtonStyle;
 }
 
 /**
- * Builds a ContainerBuilder with consistent styling for the information buttons.
- * This keeps the serialization logic in one place so you only worry about content.
+ * @description Builds info panel template for interaction handling.
+ * @param template - Input template required to build the required output.
+ * @returns Returns the computed result for this routine.
  */
 export function buildInfoPanelTemplate(template: InfoPanelTemplate): ContainerBuilder {
   const container = new ContainerBuilder();
@@ -62,17 +76,42 @@ export function buildInfoPanelTemplate(template: InfoPanelTemplate): ContainerBu
   container.addSeparatorComponents(bigDivider);
 
   template.sections?.forEach((section, idx) => {
-    if (section.heading) {
-      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`## ${section.heading}`));
-    }
+    if (section.button) {
+      const sectionBlock = new SectionBuilder();
+      if (section.heading) {
+        sectionBlock.addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(`## ${section.heading}`),
+        );
+      }
+      if (section.body) {
+        sectionBlock.addTextDisplayComponents(new TextDisplayBuilder().setContent(section.body));
+      }
+      if (section.bullets && section.bullets.length > 0) {
+        const bulletText = section.bullets.map((b) => `-# ${b}`).join("\n");
+        sectionBlock.addTextDisplayComponents(new TextDisplayBuilder().setContent(bulletText));
+      }
 
-    if (section.body) {
-      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(section.body));
-    }
+      const button = new ButtonBuilder()
+        .setCustomId(section.button.customId)
+        .setLabel(section.button.label)
+        .setStyle(section.button.style ?? ButtonStyle.Secondary);
+      sectionBlock.setButtonAccessory(button);
+      container.addSectionComponents(sectionBlock);
+    } else {
+      if (section.heading) {
+        container.addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(`## ${section.heading}`),
+        );
+      }
 
-    if (section.bullets && section.bullets.length > 0) {
-      const bulletText = section.bullets.map((b) => `-# ${b}`).join("\n");
-      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bulletText));
+      if (section.body) {
+        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(section.body));
+      }
+
+      if (section.bullets && section.bullets.length > 0) {
+        const bulletText = section.bullets.map((b) => `-# ${b}`).join("\n");
+        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(bulletText));
+      }
     }
 
     if (template.sections && idx < template.sections.length - 1) {

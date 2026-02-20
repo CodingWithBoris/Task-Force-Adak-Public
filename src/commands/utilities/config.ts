@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/utilities/config.ts
+ * @description Implements the config command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   ApplicationCommandOptionType,
   AutocompleteInteraction,
@@ -35,6 +39,11 @@ const SECTION_CHOICES = [
   { name: "secrets", value: "secrets" },
 ].map((choice) => ({ name: choice.name, value: choice.value }));
 
+/**
+ * @description Retrieves section path for command processing.
+ * @param section - Input section required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getSectionPath(section: string): string | null {
   if (section === "config") {
     return path.resolve(process.cwd(), "data", "config.json");
@@ -44,6 +53,11 @@ function getSectionPath(section: string): string | null {
   return path.resolve(process.cwd(), "data", "config", fileName);
 }
 
+/**
+ * @description Handles section for command processing.
+ * @param section - Input section required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function readSection(section: string): Record<string, any> {
   const sectionPath = getSectionPath(section);
   if (!sectionPath || !fs.existsSync(sectionPath)) return {};
@@ -51,12 +65,24 @@ function readSection(section: string): Record<string, any> {
   return JSON.parse(raw) as Record<string, any>;
 }
 
+/**
+ * @description Handles section for command processing.
+ * @param section - Input section required to run this routine.
+ * @param data - Input data required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 function writeSection(section: string, data: Record<string, any>): void {
   const sectionPath = getSectionPath(section);
   if (!sectionPath) return;
   fs.writeFileSync(sectionPath, JSON.stringify(data, null, 2), "utf-8");
 }
 
+/**
+ * @description Handles keys for command processing.
+ * @param obj - Input obj required to run this routine.
+ * @param prefix - Input prefix required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function flattenKeys(obj: Record<string, any>, prefix = ""): string[] {
   const results: string[] = [];
   for (const [key, value] of Object.entries(obj)) {
@@ -69,6 +95,12 @@ function flattenKeys(obj: Record<string, any>, prefix = ""): string[] {
   return results;
 }
 
+/**
+ * @description Retrieves value at path for command processing.
+ * @param obj - Input obj required to retrieve the required data.
+ * @param pathValue - Input path value required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getValueAtPath(obj: Record<string, any>, pathValue: string | null): any {
   if (!pathValue) return obj;
   const parts = pathValue.split(".").filter(Boolean);
@@ -80,6 +112,13 @@ function getValueAtPath(obj: Record<string, any>, pathValue: string | null): any
   return current;
 }
 
+/**
+ * @description Sets value at path for command processing.
+ * @param obj - Input obj required to apply state updates.
+ * @param pathValue - Input path value required to apply state updates.
+ * @param value - Input value required to apply state updates.
+ * @returns Completes after applying side effects for this routine.
+ */
 function setValueAtPath(obj: Record<string, any>, pathValue: string, value: any): void {
   const parts = pathValue.split(".").filter(Boolean);
   let current: any = obj;
@@ -96,6 +135,11 @@ function setValueAtPath(obj: Record<string, any>, pathValue: string, value: any)
   }
 }
 
+/**
+ * @description Parses value for command processing.
+ * @param raw - Input raw required to parse incoming input.
+ * @returns Returns the computed result for this routine.
+ */
 function parseValue(raw: string): any {
   const trimmed = raw.trim();
   if (trimmed === "true") return true;
@@ -112,6 +156,12 @@ function parseValue(raw: string): any {
   return raw;
 }
 
+/**
+ * @description Checks whether config permission meets expected conditions for command processing.
+ * @param interaction - Input interaction required to evaluate the current condition.
+ * @param client - Input client required to evaluate the current condition.
+ * @returns True when the check passes; otherwise false.
+ */
 function hasConfigPermission(interaction: ChatInputCommandInteraction<CacheType>, client: CustomClient): boolean {
   if (!interaction.inGuild() || !interaction.member) return false;
   if (interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) return true;
@@ -124,6 +174,12 @@ function hasConfigPermission(interaction: ChatInputCommandInteraction<CacheType>
 
 }
 
+/**
+ * @description Logs config edit for command processing.
+ * @param client - Input client required to record the operation.
+ * @param message - Input message required to record the operation.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function logConfigEdit(client: CustomClient, message: string): Promise<void> {
     const logChannelId = client.config.configEditLogChannelId;
     if (!logChannelId) return;
@@ -138,7 +194,11 @@ async function logConfigEdit(client: CustomClient, message: string): Promise<voi
   }
 
 export default class ConfigCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes ConfigCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "config",
       description: "View or update bot configuration.",
@@ -258,7 +318,12 @@ export default class ConfigCommand extends Command {
     });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply({ content: "This command can only be used in a server.", ephemeral: true });
       return;
@@ -348,7 +413,12 @@ export default class ConfigCommand extends Command {
     await logConfigEdit(client, `${interaction.user.tag} updated ${section}.${field}`);
   }
 
-  public async AutoComplete(interaction: AutocompleteInteraction): Promise<void> {
+    /**
+ * @description Handles complete for command processing.
+ * @param interaction - Input interaction required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async AutoComplete(interaction: AutocompleteInteraction): Promise<void> {
     const focused = interaction.options.getFocused(true);
     if (focused.name !== "field") return;
 

@@ -1,6 +1,15 @@
+/**
+ * @file src/utils/rosterUtils.ts
+ * @description Provides reusable roster utils utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import RosterEntryModel from "../base/schemas/RosterEntry";
 import logger from "./logger";
 
+/**
+ * @description Updates last seen for shared utility behavior.
+ * @param discordId - Input discord id required to update existing data.
+ * @returns Resolves when the routine has finished.
+ */
 export async function updateLastSeen(discordId?: string) {
   if (!discordId) return;
   try {

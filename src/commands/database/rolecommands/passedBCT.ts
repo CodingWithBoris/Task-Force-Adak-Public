@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/database/rolecommands/passedBCT.ts
+ * @description Implements the passed bct command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 // src/commands/passsedbct.ts
 import {
   ApplicationCommandOptionType,
@@ -18,7 +22,11 @@ const DEFAULT_COMPANY = "Spades";
 const DEFAULT_PLATOON = "21st Infantry Assault Platoon";
 
 export default class PassedBctCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes PassedBctCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "passedbct",
       description: "Grant initial roles and register a user in the roster database",
@@ -37,7 +45,12 @@ export default class PassedBctCommand extends Command {
     });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
     // 1) Ensure this is run in a guild
     if (!interaction.guild) {
       return interaction.reply({
@@ -100,21 +113,21 @@ export default class PassedBctCommand extends Command {
         await m.roles.add(platoonInfo.roleId);
       }
 
-      // 8) Assign PV2 and remove PVT
+      // 8) Assign PVT and remove PV2
       const rankMapping = cfg.rankRoles ?? cfg.RankSystem ?? {};
-      const pv2RoleId = rankMapping.PV2;
       const pvtRoleId = rankMapping.PVT;
-      if (!pv2RoleId) {
-        throw new Error("PV2 role is not configured in config.rankRoles.");
+      const pv2RoleId = rankMapping.PV2;
+      if (!pvtRoleId) {
+        throw new Error("PVT role is not configured in config.rankRoles.");
       }
-      if (pvtRoleId && m.roles.cache.has(pvtRoleId)) {
-        await m.roles.remove(pvtRoleId);
+      if (pv2RoleId && m.roles.cache.has(pv2RoleId)) {
+        await m.roles.remove(pv2RoleId);
       }
-      if (!m.roles.cache.has(pv2RoleId)) {
-        await m.roles.add(pv2RoleId);
+      if (!m.roles.cache.has(pvtRoleId)) {
+        await m.roles.add(pvtRoleId);
       }
 
-      const canonicalRank = canonicalizeRank("PV2");
+      const canonicalRank = canonicalizeRank("PVT");
       const promoKey = storageKeyForRank(canonicalRank) || canonicalRank;
       const bctRoleId = cfg.trainingRoles?.["Basic Combat Training"];
       if (!bctRoleId) {
@@ -125,7 +138,12 @@ export default class PassedBctCommand extends Command {
       }
 
       // 9) Derive DB fields
-      const derive = (map?: Record<string, string | string[]>) => {
+            /**
+ * @description Handles logic for command processing.
+ * @param map - Input map required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+const derive = (map?: Record<string, string | string[]>) => {
         if (!map) return "";
         for (const [name, ids] of Object.entries(map)) {
           const arr = Array.isArray(ids) ? ids : [ids];
@@ -186,7 +204,12 @@ export default class PassedBctCommand extends Command {
     }
   }
 
-  public async AutoComplete(interaction: AutocompleteInteraction) {
+    /**
+ * @description Handles complete for command processing.
+ * @param interaction - Input interaction required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async AutoComplete(interaction: AutocompleteInteraction) {
     await interaction.respond([]);
   }
 }

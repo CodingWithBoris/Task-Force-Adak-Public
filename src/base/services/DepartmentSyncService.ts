@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/DepartmentSyncService.ts
+ * @description Provides the department sync service service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import { google, sheets_v4 } from "googleapis";
 import path from "path";
 import cron from "node-cron";
@@ -21,6 +25,11 @@ const DEPARTMENT_ORDER = [
   "Department of Real-time Game Editor",
 ];
 
+/**
+ * @description Handles letter from index for service orchestration.
+ * @param idx - Input idx required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function columnLetterFromIndex(idx: number): string {
   let letter = "";
   while (idx > 0) {
@@ -31,6 +40,11 @@ function columnLetterFromIndex(idx: number): string {
   return letter;
 }
 
+/**
+ * @description Handles text for service orchestration.
+ * @param value - Input value required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function sheetText(value?: string | number | null): string {
   if (value === undefined || value === null) return "";
   const text = String(value);
@@ -38,17 +52,33 @@ function sheetText(value?: string | number | null): string {
   return text.startsWith("'") ? text : `'${text}`;
 }
 
+/**
+ * @description Handles sheet text for service orchestration.
+ * @param value - Input value required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function cleanSheetText(value?: string | null): string {
   if (!value) return "";
   const text = String(value).trim();
   return text.startsWith("'") ? text.slice(1) : text;
 }
 
+/**
+ * @description Handles label for service orchestration.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeLabel(input?: string | null): string {
   if (!input) return "";
   return input.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+/**
+ * @description Resolves key for service orchestration.
+ * @param map - Input map required to resolve runtime values.
+ * @param label - Input label required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolveKey<T>(map: Record<string, T>, label: string): string | null {
   const target = normalizeLabel(label);
   if (!target) return null;
@@ -58,6 +88,12 @@ function resolveKey<T>(map: Record<string, T>, label: string): string | null {
   return null;
 }
 
+/**
+ * @description Handles postfix for service orchestration.
+ * @param name - Input name required to run this routine.
+ * @param postfixValues - Input postfix values required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function stripPostfix(name: string, postfixValues: string[]): string {
   for (const postfix of postfixValues) {
     const escaped = postfix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -74,7 +110,11 @@ export default class DepartmentSyncService {
   private keyToRow: Map<string, number> = new Map();
   private columnPlan: ColumnDef[] = [];
 
-  constructor(private client: CustomClient) {
+    /**
+ * @description Initializes DepartmentSyncService with dependencies required for service orchestration.
+ * @param client - Input client required to run this routine.
+ */
+constructor(private client: CustomClient) {
     const keyFile = this.client.config.googleServiceAccountFile ?? "service-account.json";
     const keyPath = path.join(process.cwd(), "data", keyFile);
     const auth = new google.auth.GoogleAuth({
@@ -90,7 +130,11 @@ export default class DepartmentSyncService {
     this.initialize().catch((err) => logger.error("DepartmentSync initialization failed", err));
   }
 
-  private async initialize(): Promise<void> {
+    /**
+ * @description Initializes runtime state for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async initialize(): Promise<void> {
     await this.ensureSheetExists();
     await this.buildRowIndexCache();
 
@@ -113,7 +157,11 @@ export default class DepartmentSyncService {
     await this.fullSync();
   }
 
-  private async ensureSheetExists(): Promise<void> {
+    /**
+ * @description Ensures sheet exists for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async ensureSheetExists(): Promise<void> {
     const sheetInfo = await this.sheetsApi.spreadsheets.get({
       spreadsheetId: this.spreadsheetId,
       fields: "sheets.properties",
@@ -140,7 +188,11 @@ export default class DepartmentSyncService {
     }
   }
 
-  private async buildRowIndexCache(): Promise<void> {
+    /**
+ * @description Builds row index cache for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async buildRowIndexCache(): Promise<void> {
     const range = `${this.sheetName}!C2:C`;
     const resp = await this.sheetsApi.spreadsheets.values.get({
       spreadsheetId: this.spreadsheetId,
@@ -156,7 +208,12 @@ export default class DepartmentSyncService {
     logger.info(`[DepartmentSync] Cached ${this.keyToRow.size} rows.`);
   }
 
-  private async upsertMemberRow(discordId: string): Promise<void> {
+    /**
+ * @description Handles member row for service orchestration.
+ * @param discordId - Input discord id required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async upsertMemberRow(discordId: string): Promise<void> {
     const entries = await DepartmentMemberModel.find({ discordId }).exec();
     if (!entries.length) return;
     const rowValues = this.formatMemberRow(entries);
@@ -190,7 +247,11 @@ export default class DepartmentSyncService {
     }
   }
 
-  public async fullSync(): Promise<void> {
+    /**
+ * @description Handles sync for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async fullSync(): Promise<void> {
     const docs = await DepartmentMemberModel.find().exec();
     const header = [...BASE_COLUMNS, ...this.columnPlan.map((column) => column.label)];
     const lastCol = columnLetterFromIndex(header.length);
@@ -223,7 +284,12 @@ export default class DepartmentSyncService {
     await this.buildRowIndexCache();
   }
 
-  private async clearSheetData(lastColumn: string): Promise<void> {
+    /**
+ * @description Handles sheet data for service orchestration.
+ * @param lastColumn - Input last column required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async clearSheetData(lastColumn: string): Promise<void> {
     try {
       const sheetInfo = await this.sheetsApi.spreadsheets.get({
         spreadsheetId: this.spreadsheetId,
@@ -243,7 +309,11 @@ export default class DepartmentSyncService {
     }
   }
 
-  private buildColumnPlan(): ColumnDef[] {
+    /**
+ * @description Builds column plan for service orchestration.
+ * @returns Returns the computed result for this routine.
+ */
+private buildColumnPlan(): ColumnDef[] {
     const plan: ColumnDef[] = [];
     const subDepartments = (this.client.config.subDepartments ?? {}) as Record<string, Record<string, string>>;
 
@@ -263,7 +333,12 @@ export default class DepartmentSyncService {
     return plan;
   }
 
-  private cleanDisplayName(name: string): string {
+    /**
+ * @description Handles display name for service orchestration.
+ * @param name - Input name required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+private cleanDisplayName(name: string): string {
     const postfixValues = Object.values(this.client.config.alliedFactionPostfixes ?? {}).map((value) =>
       String(value ?? "").trim()
     );
@@ -272,7 +347,12 @@ export default class DepartmentSyncService {
     return withoutPostfix || name;
   }
 
-  private formatMemberRow(entries: IDepartmentMember[]): any[] {
+    /**
+ * @description Formats member row for service orchestration.
+ * @param entries - Input entries required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
+private formatMemberRow(entries: IDepartmentMember[]): any[] {
     const sorted = [...entries].sort((a, b) => {
       const aTime = a.updatedAt?.getTime?.() ?? a.createdAt?.getTime?.() ?? 0;
       const bTime = b.updatedAt?.getTime?.() ?? b.createdAt?.getTime?.() ?? 0;

@@ -1,3 +1,7 @@
+/**
+ * @file src/base/interfaces/ICustomClient.ts
+ * @description Declares the i custom client interface contract used to enforce consistent typing and module boundaries across TF-A code.
+ */
 import { Collection } from "discord.js";
 import Command from "../classes/Command";
 import IConfig from "./IConfig";

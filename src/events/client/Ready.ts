@@ -1,3 +1,7 @@
+/**
+ * @file src/events/client/Ready.ts
+ * @description Handles the ready event pipeline for client-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import Event from "../../base/classes/Event";
 import { Collection, Events, REST, Routes } from "discord.js";
 import CustomClient from "../../base/classes/CustomClient";
@@ -7,7 +11,11 @@ import logger from "../../utils/logger";
 import StatisticsService from "../../base/services/StatisticsService";
 
 export default class Ready extends Event {
-    constructor(client: CustomClient) {
+        /**
+ * @description Initializes Ready with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
         super(client, {
             name: Events.ClientReady,
             description: "Event triggered when the client is ready.",
@@ -15,7 +23,11 @@ export default class Ready extends Event {
         })
     }
 
-    async Execute(){
+        /**
+ * @description Executes the main routine for event handling.
+ * @returns Resolves when the routine has finished.
+ */
+async Execute(){
         logger.info(`${this.client.user?.tag} is now ready!`);
 
         const commands: object[] = this.GetJson(this.client.commands);
@@ -44,7 +56,12 @@ export default class Ready extends Event {
         await StatisticsService.reconcileVoiceSessions(this.client);
     }
 
-    private GetJson(commands: Collection<string, Command>): object[] {
+        /**
+ * @description Retrieves json for event handling.
+ * @param commands - Input commands required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
+private GetJson(commands: Collection<string, Command>): object[] {
         const data: object[] = [];
 
         commands.forEach(command => {
@@ -60,7 +77,11 @@ export default class Ready extends Event {
         return data;
     }
 
-    private async cleanupVerifiedMembers() {
+        /**
+ * @description Handles verified members for event handling.
+ * @returns Resolves when the routine has finished.
+ */
+private async cleanupVerifiedMembers() {
         const cfg = this.client.config;
         if (!cfg.guildId || !cfg.VerifiedRoleId || !cfg.UnverifiedRoleId) {
             return;

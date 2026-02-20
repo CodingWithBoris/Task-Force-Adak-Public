@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/RosterSyncService.ts
+ * @description Provides the roster sync service service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import { google, sheets_v4 } from "googleapis";
 import path from "path";
 import CustomClient from "../classes/CustomClient";
@@ -40,6 +44,7 @@ const BaseColumns = [
 ];
 
 const RANK_DISPLAY_MAP: Record<string, string> = {
+  "E-0": "PIT",
   "E-1": "PVT",
   "E-2": "PV2",
   "E-3": "PFC",
@@ -55,6 +60,13 @@ const RANK_DISPLAY_MAP: Record<string, string> = {
   "E-9": "SGM",
 };
 
+/**
+ * @description Handles primary role for service orchestration.
+ * @param member - Input member required to run this routine.
+ * @param roleOrder - Input role order required to run this routine.
+ * @param roleRoles - Input role roles required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function determinePrimaryRole(
   member: GuildMember,
   roleOrder: string[],
@@ -74,6 +86,11 @@ function determinePrimaryRole(
   return "Member";
 }
 
+/**
+ * @description Handles letter from index for service orchestration.
+ * @param idx - Input idx required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function columnLetterFromIndex(idx: number): string {
   let letter = "";
   while (idx > 0) {
@@ -84,11 +101,21 @@ function columnLetterFromIndex(idx: number): string {
   return letter;
 }
 
+/**
+ * @description Retrieves display rank for service orchestration.
+ * @param rank - Input rank required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getDisplayRank(rank: string): string {
   return formatRankForDisplay(RANK_DISPLAY_MAP[rank] ?? rank);
 }
 
 // Force IDs to be stored as text to avoid scientific notation and precision loss.
+/**
+ * @description Handles text for service orchestration.
+ * @param value - Input value required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function sheetText(value?: string | number | null): string {
   if (value === undefined || value === null) return "";
   const text = String(value);
@@ -96,6 +123,12 @@ function sheetText(value?: string | number | null): string {
   return text.startsWith("'") ? text : `'${text}`;
 }
 
+/**
+ * @description Handles date for column for service orchestration.
+ * @param dates - Input dates required to run this routine.
+ * @param column - Input column required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function promotionDateForColumn(dates: Map<string, Date>, column: PromotionColumn): Date | undefined {
   for (const key of column.keys) {
     const normalizedKey = storageKeyForRank(key);
@@ -112,7 +145,11 @@ export default class RosterSyncService {
   private sheetName: string;
   private idToRow: Map<string, number> = new Map();
 
-  constructor(private client: CustomClient) {
+    /**
+ * @description Initializes RosterSyncService with dependencies required for service orchestration.
+ * @param client - Input client required to run this routine.
+ */
+constructor(private client: CustomClient) {
     const keyFile = this.client.config.googleServiceAccountFile ?? "service-account.json";
     const keyPath = path.join(process.cwd(), "data", keyFile);
     const auth = new google.auth.GoogleAuth({
@@ -127,7 +164,11 @@ export default class RosterSyncService {
     this.initialize().catch((err) => logger.error("RosterSync initialization failed", err));
   }
 
-  private async initialize() {
+    /**
+ * @description Initializes runtime state for service orchestration.
+ * @returns Resolves when the routine has finished.
+ */
+private async initialize() {
     await this.buildRowIndexCache();
 
     const stream = RosterEntryModel.watch([], { fullDocument: "updateLookup" });
@@ -143,7 +184,11 @@ export default class RosterSyncService {
     await this.fullSync();
   }
 
-  private async buildRowIndexCache() {
+    /**
+ * @description Builds row index cache for service orchestration.
+ * @returns Resolves when the routine has finished.
+ */
+private async buildRowIndexCache() {
     const range = `${this.sheetName}!C2:C`;
     const resp = await this.sheetsApi.spreadsheets.values.get({
       spreadsheetId: this.spreadsheetId,
@@ -158,7 +203,12 @@ export default class RosterSyncService {
     logger.info(`[RosterSync] Cached ${this.idToRow.size} rows.`);
   }
 
-  public async upsertRow(entry: IRosterEntry) {
+    /**
+ * @description Handles row for service orchestration.
+ * @param entry - Input entry required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async upsertRow(entry: IRosterEntry) {
     const isDoc = typeof (entry as any).toObject === "function";
 
     let primaryRole = entry.role;
@@ -215,7 +265,11 @@ export default class RosterSyncService {
     }
   }
 
-  public async fullSync() {
+    /**
+ * @description Handles sync for service orchestration.
+ * @returns Resolves when the routine has finished.
+ */
+public async fullSync() {
     const docs = await RosterEntryModel.find().exec();
     const header = [...BaseColumns, ...PROMOTION_COLUMNS.map((c) => c.label)];
     const lastCol = columnLetterFromIndex(header.length);
@@ -262,7 +316,12 @@ export default class RosterSyncService {
     await this.buildRowIndexCache();
   }
 
-  private async clearSheetData(lastColumn: string): Promise<void> {
+    /**
+ * @description Handles sheet data for service orchestration.
+ * @param lastColumn - Input last column required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async clearSheetData(lastColumn: string): Promise<void> {
     try {
       const sheetInfo = await this.sheetsApi.spreadsheets.get({
         spreadsheetId: this.spreadsheetId,
@@ -282,8 +341,18 @@ export default class RosterSyncService {
     }
   }
 
-  private formatEntry(entry: any): any[] {
-    const fmt = (d?: Date) => d?.toISOString().slice(0, 10) || "";
+    /**
+ * @description Formats entry for service orchestration.
+ * @param entry - Input entry required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
+private formatEntry(entry: any): any[] {
+        /**
+ * @description Handles logic for service orchestration.
+ * @param d - Input d required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+const fmt = (d?: Date) => d?.toISOString().slice(0, 10) || "";
     const displayRank = getDisplayRank(entry.rank);
     const promotionDates = normalizePromotionDateMap(entry.promotionDates as any);
     return [

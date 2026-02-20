@@ -1,10 +1,18 @@
+/**
+ * @file src/commands/case/case.ts
+ * @description Implements the case command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import { ApplicationCommandOptionType, PermissionFlagsBits } from "discord.js";
 import Command from "../../base/classes/Command";
 import CustomClient from "../../base/classes/CustomClient";
 import Category from "../../base/enums/Category";
 
 export default class CaseCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes CaseCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "case",
       description: "Investigation case management.",

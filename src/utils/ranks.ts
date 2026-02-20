@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/ranks.ts
+ * @description Provides reusable ranks utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 const RANK_CANONICAL: Record<
   string,
   {
@@ -6,6 +10,7 @@ const RANK_CANONICAL: Record<
     storageKey?: string;
   }
 > = {
+  PIT: { canonical: "PIT", display: "PIT" },
   PVT: { canonical: "PVT", display: "PVT" },
   PV2: { canonical: "PV2", display: "PV2" },
   PFC: { canonical: "PFC", display: "PFC" },
@@ -32,6 +37,7 @@ const RANK_CANONICAL: Record<
 };
 
 const RANK_ALIASES: Record<string, string> = {
+  E0: "PIT",
   E1: "PVT",
   E2: "PV2",
   E3: "PFC",
@@ -48,10 +54,20 @@ const RANK_ALIASES: Record<string, string> = {
   OCDT: "OCDT",
 };
 
+/**
+ * @description Handles rank token for shared utility behavior.
+ * @param rank - Input rank required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeRankToken(rank?: string): string {
   return (rank ?? "").replace(/[^a-z0-9]/gi, "").toUpperCase();
 }
 
+/**
+ * @description Resolves rank for shared utility behavior.
+ * @param rank - Input rank required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolveRank(rank: string): { canonical: string; display: string; storageKey: string } {
   const token = normalizeRankToken(rank);
   const mapped = RANK_ALIASES[token] ?? token;
@@ -72,25 +88,51 @@ function resolveRank(rank: string): { canonical: string; display: string; storag
   };
 }
 
+/**
+ * @description Handles rank for shared utility behavior.
+ * @param rank - Input rank required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 export function canonicalizeRank(rank?: string): string {
   return resolveRank(rank ?? "").canonical;
 }
 
+/**
+ * @description Formats rank for display for shared utility behavior.
+ * @param rank - Input rank required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 export function formatRankForDisplay(rank?: string): string {
   return resolveRank(rank ?? "").display;
 }
 
+/**
+ * @description Handles key for rank for shared utility behavior.
+ * @param rank - Input rank required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 export function storageKeyForRank(rank?: string): string {
   return resolveRank(rank ?? "").storageKey;
 }
 
+/**
+ * @description Handles promotion date map for shared utility behavior.
+ * @param raw - Input raw required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 export function normalizePromotionDateMap(
   raw: Map<string, Date> | Record<string, Date> | undefined | null
 ): Map<string, Date> {
   const result = new Map<string, Date>();
   if (!raw) return result;
 
-  const addEntry = (key: string, value: Date | string | undefined) => {
+    /**
+ * @description Adds entry for shared utility behavior.
+ * @param key - Input key required to add new entries.
+ * @param value - Input value required to add new entries.
+ * @returns Returns the computed result for this routine.
+ */
+const addEntry = (key: string, value: Date | string | undefined) => {
     if (!value) return;
     const normalizedKey = storageKeyForRank(key);
     if (!normalizedKey) return;

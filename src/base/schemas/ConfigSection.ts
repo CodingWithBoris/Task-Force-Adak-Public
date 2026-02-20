@@ -1,3 +1,7 @@
+/**
+ * @file src/base/schemas/ConfigSection.ts
+ * @description Defines the config section Mongoose schema/model with persisted fields, defaults, and structure required by TF-A data workflows.
+ */
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface ConfigSectionDocument extends Document {

@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/buttons/rgeRequestButtons.ts
+ * @description Defines interaction handling for rge request buttons, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import {
   ActionRowBuilder,
   ButtonInteraction,
@@ -17,8 +21,15 @@ import {
   isRgeDecisionAction,
 } from "../../utils/rgeRequests";
 import logger from "../../utils/logger";
-import { buildFeedbackPayload } from "../../utils/feedback";
+import { buildMessagePayload } from "../../utils/messages";
 
+/**
+ * @description Adds members to thread for interaction handling.
+ * @param thread - Input thread required to add new entries.
+ * @param memberIds - Input member ids required to add new entries.
+ * @param reason - Input reason required to add new entries.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function addMembersToThread(
   thread: any,
   memberIds: string[],
@@ -33,13 +44,19 @@ async function addMembersToThread(
   }
 }
 
+/**
+ * @description Handles rge request button for interaction handling.
+ * @param client - Input client required to handle this routine.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function handleRgeRequestButton(
   client: CustomClient,
   interaction: ButtonInteraction,
 ): Promise<void> {
   if (!interaction.inGuild() || !interaction.guild) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Guild Required",
         body: "This action must be used in a server.",
@@ -52,7 +69,7 @@ export async function handleRgeRequestButton(
   const parts = interaction.customId.split(":");
   if (parts.length < 3) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Invalid Action",
         body: "Invalid request action.",
@@ -71,7 +88,7 @@ export async function handleRgeRequestButton(
   const request = await RgeRequestModel.findOne({ requestId }).exec();
   if (!request) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Request Not Found",
         body: "Request not found.",
@@ -84,7 +101,7 @@ export async function handleRgeRequestButton(
   const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
   if (!member) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Role Check Failed",
         body: "Unable to verify your roles.",
@@ -97,7 +114,7 @@ export async function handleRgeRequestButton(
   const decisionRoleIds = getRgeDecisionRoleIds(client.config);
   if (!decisionRoleIds.length || !member.roles.cache.some((role) => decisionRoleIds.includes(role.id))) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Permission Required",
         body: "You do not have permission to manage RGE requests.",
@@ -111,7 +128,7 @@ export async function handleRgeRequestButton(
 
   if (["completed", "dropped", "denied"].includes(request.status)) {
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "warning",
         title: "Already Finalized",
         body: "This request is already finalized.",
@@ -123,7 +140,7 @@ export async function handleRgeRequestButton(
   if (action === "accept") {
     if (request.status === "accepted") {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "warning",
           title: "Already Accepted",
           body: "This request has already been accepted.",
@@ -231,7 +248,7 @@ export async function handleRgeRequestButton(
           allowedMentions: { users: [interaction.user.id] },
         });
         await interaction.editReply(
-          buildFeedbackPayload({
+          buildMessagePayload({
             tone: "success",
             title: "Request Accepted",
             body: "Request accepted. Tag selector posted in the private thread.",
@@ -240,7 +257,7 @@ export async function handleRgeRequestButton(
         return;
       }
 
-      const tagPrompt = buildFeedbackPayload({
+      const tagPrompt = buildMessagePayload({
         tone: "info",
         title: "Select Tags",
         body: "Select tags for the forum project.",
@@ -254,7 +271,7 @@ export async function handleRgeRequestButton(
     }
 
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Request Accepted",
         body: "Request accepted.",
@@ -274,7 +291,7 @@ export async function handleRgeRequestButton(
     const components = actionRow ? [container, actionRow] : [container];
     await interaction.message.edit({ components });
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "info",
         title: "Request On Hold",
         body: "Request marked as Until Further Notice.",
@@ -292,7 +309,7 @@ export async function handleRgeRequestButton(
     const container = buildRgeRequestContainer(request, client.config);
     await interaction.message.edit({ components: [container] });
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Request Denied",
         body: "Request denied.",
@@ -321,7 +338,7 @@ export async function handleRgeRequestButton(
     const container = buildRgeRequestContainer(request, client.config);
     await interaction.message.edit({ components: [container] });
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: action === "complete" ? "Request Completed" : "Request Dropped",
         body: action === "complete" ? "Request marked completed." : "Request dropped.",

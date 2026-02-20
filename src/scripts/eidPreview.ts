@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/eidPreview.ts
+ * @description Provides the eid preview maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import fs from "fs/promises";
 import path from "path";
 import { EidKind, EidSpoofTarget, renderEidPreview } from "../utils/eid/eid";
@@ -8,6 +12,10 @@ type ArgMap = Record<string, string | undefined>;
 const SUPPORTED_KINDS: EidKind[] = ["military", "civi", "hunter", "opfor", "fake"];
 const SPOOFABLE_KINDS: EidSpoofTarget[] = ["military", "civi", "hunter", "opfor"];
 
+/**
+ * @description Parses args for maintenance script execution.
+ * @returns Returns the computed result for this routine.
+ */
 function parseArgs(): ArgMap {
   const args: ArgMap = {};
   const parts = process.argv.slice(2);
@@ -26,6 +34,10 @@ function parseArgs(): ArgMap {
   return args;
 }
 
+/**
+ * @description Handles help for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 function printHelp(): void {
   const help = `
 Preview an EID card without running the bot.
@@ -49,6 +61,10 @@ Flags:
   logger.info(help.trim());
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const args = parseArgs();
   if (args.help || args.h) {

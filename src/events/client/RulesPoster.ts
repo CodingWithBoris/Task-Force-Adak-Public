@@ -1,3 +1,7 @@
+/**
+ * @file src/events/client/RulesPoster.ts
+ * @description Handles the rules poster event pipeline for client-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 // src/events/client/RulesPoster.ts
 import Event from "../../base/classes/Event";
 import { Events, ActionRowBuilder, StringSelectMenuBuilder, TextChannel, ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, MessageFlagsBitField, MediaGalleryBuilder, MediaGalleryItemBuilder, SectionBuilder, ThumbnailBuilder } from "discord.js";
@@ -5,7 +9,11 @@ import CustomClient from "../../base/classes/CustomClient";
 import logger from "../../utils/logger";
 
 export default class RulesPoster extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes RulesPoster with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.ClientReady,
       description: "Posts the concise 18+ server rules to the configured rules channel.",
@@ -13,7 +21,11 @@ export default class RulesPoster extends Event {
     });
   }
 
-  public async Execute() {
+    /**
+ * @description Executes the main routine for event handling.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute() {
     try {
       const client = this.client as CustomClient;
       const cfg = client.config;

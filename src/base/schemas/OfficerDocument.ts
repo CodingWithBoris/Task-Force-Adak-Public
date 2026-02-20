@@ -1,3 +1,7 @@
+/**
+ * @file src/base/schemas/OfficerDocument.ts
+ * @description Defines the officer document Mongoose schema/model with persisted fields, defaults, and structure required by TF-A data workflows.
+ */
 import { Schema, model, Document } from "mongoose";
 
 export type OfficerDocumentSection = "training" | "event" | "company" | "other";

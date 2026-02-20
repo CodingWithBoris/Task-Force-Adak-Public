@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/roleHelpers.ts
+ * @description Provides reusable role helpers utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import IConfig from "../base/interfaces/IConfig";
 
 const NCO_AND_ABOVE_ROLE_NAMES = [
@@ -11,6 +15,12 @@ const NCO_AND_ABOVE_ROLE_NAMES = [
 ] as const;
 
 const LOG_PERMISSION_ROLE_NAMES = NCO_AND_ABOVE_ROLE_NAMES;
+/**
+ * @description Resolves role ids for shared utility behavior.
+ * @param config - Input config required to resolve runtime values.
+ * @param roleNames - Input role names required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 export function resolveRoleIds(
   config: IConfig,
   roleNames: readonly string[]
@@ -28,10 +38,20 @@ export function resolveRoleIds(
   return [...set];
 }
 
+/**
+ * @description Retrieves log permission role ids for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getLogPermissionRoleIds(config: IConfig): string[] {
   return resolveRoleIds(config, LOG_PERMISSION_ROLE_NAMES);
 }
 
+/**
+ * @description Retrieves nco and above role ids for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getNcoAndAboveRoleIds(config: IConfig): string[] {
   return resolveRoleIds(config, NCO_AND_ABOVE_ROLE_NAMES);
 }

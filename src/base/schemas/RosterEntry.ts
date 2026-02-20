@@ -1,3 +1,7 @@
+/**
+ * @file src/base/schemas/RosterEntry.ts
+ * @description Defines the roster entry Mongoose schema/model with persisted fields, defaults, and structure required by TF-A data workflows.
+ */
 import { Schema, model, Document } from "mongoose";
 
 export interface IRosterEntry extends Document {
@@ -16,6 +20,9 @@ export interface IRosterEntry extends Document {
   lastSeen?: Date;
   notes?: string;
   promotionNotes?: string;
+  timezone?: string;
+  timezoneOffsetMinutes?: number;
+  timezoneUpdatedAt?: Date;
   promotionDates: Map<string, Date>;
   createdAt: Date;
   updatedAt: Date;
@@ -42,6 +49,9 @@ const RosterEntrySchema = new Schema<IRosterEntry>(
     lastSeen: { type: Date },
     notes: { type: String },
     promotionNotes: { type: String },
+    timezone: { type: String },
+    timezoneOffsetMinutes: { type: Number },
+    timezoneUpdatedAt: { type: Date },
     promotionDates: {
       type: Map,
       of: Date,

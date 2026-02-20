@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/ticketUtils.ts
+ * @description Provides reusable ticket utils utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 // src/utils/ticketUtils.ts
 import fs from "fs";
 import path from "path";
@@ -7,13 +11,20 @@ import CustomClient from "../base/classes/CustomClient";
 import { Collection, Message } from "discord.js";
 import { collectDepartmentRoleIds as collectDeptRoleIds } from "./departmentConfig";
 
+/**
+ * @description Retrieves next ticket id for shared utility behavior.
+ * @param guildId - Input guild id required to retrieve the required data.
+ * @returns Resolves when the routine has finished.
+ */
 export async function getNextTicketId(guildId: string): Promise<number> {
   const last = await TicketModel.findOne({ guildId }).sort({ ticketId: -1 }).lean();
   return last ? last.ticketId + 1 : 0;
 }
 
 /**
- * Flattens role ids from config.Departments (top-level and nested)
+ * @description Handles department role ids for shared utility behavior.
+ * @param config - Input config required to run this routine.
+ * @returns Returns the computed result for this routine.
  */
 export function collectDepartmentRoleIds(config: any): string[] {
   if (!config) return [];
@@ -21,8 +32,9 @@ export function collectDepartmentRoleIds(config: any): string[] {
 }
 
 /**
- * Create a transcript file of the entire channel messages and return the local filepath.
- * The file SHOULD be uploaded to the transcription channel and then removed.
+ * @description Creates transcript file for shared utility behavior.
+ * @param messages - Input messages required to create the required output.
+ * @returns Resolves when the routine has finished.
  */
 export async function createTranscriptFile(messages: Collection<string, Message>): Promise<string> {
   // messages expected in ascending chronological order
@@ -51,8 +63,9 @@ export async function createTranscriptFile(messages: Collection<string, Message>
 }
 
 /**
- * Fetch all messages in a channel (up to entire history) and return them in chronological order.
- * `fetchBatch` will pull in batches of 100 until done.
+ * @description Fetches all messages for shared utility behavior.
+ * @param channel - Input channel required to fetch required data.
+ * @returns Resolves when the routine has finished.
  */
 export async function fetchAllMessages(channel: any) {
   const all = new Collection<string, Message>();

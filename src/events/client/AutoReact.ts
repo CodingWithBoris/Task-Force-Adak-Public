@@ -1,3 +1,7 @@
+/**
+ * @file src/events/client/AutoReact.ts
+ * @description Handles the auto react event pipeline for client-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 // src/base/events/messageCreate.ts
 import { Events, Message, PartialMessage } from "discord.js";
 import Event from "../../base/classes/Event";
@@ -9,7 +13,11 @@ const SQUAD_TRIGGER = "# ";
 const SQUAD_REACTIONS = ["\u{1F7E9}", "\u{1F7E7}", "\u{1F7E5}"] as const;
 
 export default class MessageCreateEvent extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes MessageCreateEvent with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.MessageCreate,
       description: "Auto-react with squad emojis on '#' in specific channels",
@@ -17,7 +25,12 @@ export default class MessageCreateEvent extends Event {
     });
   }
 
-  async Execute(raw: Message | PartialMessage) {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param raw - Input raw required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+async Execute(raw: Message | PartialMessage) {
     // fetch if partial
     if (raw.partial) {
       try {

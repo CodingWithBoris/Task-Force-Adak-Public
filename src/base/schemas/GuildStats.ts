@@ -1,3 +1,7 @@
+/**
+ * @file src/base/schemas/GuildStats.ts
+ * @description Defines the guild stats Mongoose schema/model with persisted fields, defaults, and structure required by TF-A data workflows.
+ */
 import { Schema, model, Document } from "mongoose";
 
 export interface IGuildStats extends Document {

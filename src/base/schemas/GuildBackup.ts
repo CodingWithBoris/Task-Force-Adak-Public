@@ -1,3 +1,7 @@
+/**
+ * @file src/base/schemas/GuildBackup.ts
+ * @description Defines the guild backup Mongoose schema/model with persisted fields, defaults, and structure required by TF-A data workflows.
+ */
 import { Schema, model, Document } from "mongoose";
 
 export interface GuildBackupRole {

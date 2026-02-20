@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/moderations/note.ts
+ * @description Implements the note command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   ApplicationCommandOptionType,
   ChatInputCommandInteraction,
@@ -15,7 +19,11 @@ import { EmbedBuilder } from "discord.js";
 import { isInvestigationMember } from "../../utils/investigationAccess";
 
 export default class Note extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes Note with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "note",
       description: "Add a note to a user's moderation form.",
@@ -40,7 +48,12 @@ export default class Note extends Command {
     });
   }
 
-  async Execute(interaction: ChatInputCommandInteraction): Promise<void> {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+async Execute(interaction: ChatInputCommandInteraction): Promise<void> {
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply({
         content: "This command can only be used in a server.",

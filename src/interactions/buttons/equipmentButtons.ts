@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/buttons/equipmentButtons.ts
+ * @description Defines interaction handling for equipment buttons, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 // src/interactions/buttons/equipmentButtons.ts
 import {
   ButtonInteraction,
@@ -136,10 +140,45 @@ const equipmentOrder: EquipmentKey[] = [
   "logistics",
 ];
 
+export type EquipmentPanelExport = {
+  key: EquipmentKey;
+  label: string;
+  title: string;
+  body: string[];
+  image?: string;
+};
+
+/**
+ * @description Retrieves equipment panels for export for interaction handling.
+ * @returns Returns the computed result for this routine.
+ */
+export function getEquipmentPanelsForExport(): EquipmentPanelExport[] {
+  return equipmentOrder.map((key) => {
+    const panel = equipmentPanels[key];
+    return {
+      key,
+      label: panel.label,
+      title: panel.title,
+      body: panel.body,
+      image: panel.image,
+    };
+  });
+}
+
+/**
+ * @description Handles class name for interaction handling.
+ * @param name - Input name required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeClassName(name: string): string {
   return name.toLowerCase().replace(/[^a-z]/g, "");
 }
 
+/**
+ * @description Handles name to equipment key for interaction handling.
+ * @param name - Input name required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function classNameToEquipmentKey(name: string): EquipmentKey | null {
   const normalized = normalizeClassName(name);
   switch (normalized) {
@@ -168,6 +207,11 @@ function classNameToEquipmentKey(name: string): EquipmentKey | null {
   }
 }
 
+/**
+ * @description Builds class role map for interaction handling.
+ * @param classRoles - Input class roles required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildClassRoleMap(classRoles?: Record<string, string>): ClassRoleMap {
   if (!classRoles) return {};
   return Object.entries(classRoles).reduce<ClassRoleMap>((acc, [name, roleId]) => {
@@ -177,6 +221,11 @@ function buildClassRoleMap(classRoles?: Record<string, string>): ClassRoleMap {
   }, {});
 }
 
+/**
+ * @description Builds nav rows for interaction handling.
+ * @param active - Input active required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildNavRows(active?: EquipmentKey): Array<ActionRowBuilder<ButtonBuilder>> {
   const navButtons = equipmentOrder.map((key) =>
     new ButtonBuilder()
@@ -192,6 +241,10 @@ function buildNavRows(active?: EquipmentKey): Array<ActionRowBuilder<ButtonBuild
   return rows;
 }
 
+/**
+ * @description Builds equipment chooser container for interaction handling.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildEquipmentChooserContainer(): ContainerBuilder {
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
@@ -201,6 +254,11 @@ export function buildEquipmentChooserContainer(): ContainerBuilder {
   return container;
 }
 
+/**
+ * @description Builds equipment container for interaction handling.
+ * @param active - Input active required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildEquipmentContainer(active: EquipmentKey): ContainerBuilder {
   const data = equipmentPanels[active] ?? equipmentPanels.commander;
   const container = new ContainerBuilder();
@@ -228,6 +286,12 @@ function buildEquipmentContainer(active: EquipmentKey): ContainerBuilder {
   return container;
 }
 
+/**
+ * @description Resolves equipment key by roles for interaction handling.
+ * @param interaction - Input interaction required to resolve runtime values.
+ * @param classRoles - Input class roles required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 export function resolveEquipmentKeyByRoles(
   interaction: ButtonInteraction,
   classRoles?: Record<string, string>,
@@ -247,6 +311,13 @@ export function resolveEquipmentKeyByRoles(
   return null;
 }
 
+/**
+ * @description Handles equipment panel for interaction handling.
+ * @param interaction - Input interaction required to run this routine.
+ * @param key - Input key required to run this routine.
+ * @param mode - Input mode required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function openEquipmentPanel(
   interaction: ButtonInteraction,
   key: EquipmentKey | null = "commander",
@@ -265,6 +336,11 @@ export async function openEquipmentPanel(
   }
 }
 
+/**
+ * @description Handles equipment button for interaction handling.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function handleEquipmentButton(
   interaction: ButtonInteraction,
 ): Promise<void> {

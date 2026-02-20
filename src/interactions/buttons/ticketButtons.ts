@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/buttons/ticketButtons.ts
+ * @description Defines interaction handling for ticket buttons, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 // src/interactions/buttons/ticketButtons.ts
 import {
   ButtonInteraction,
@@ -24,10 +28,13 @@ import {
 import fs from "fs";
 import path from "path";
 import logger from "../../utils/logger";
-import { buildFeedbackPayload } from "../../utils/feedback";
+import { buildMessagePayload } from "../../utils/messages";
 
 /**
- * Check if the interaction member has any role present in the Departments config
+ * @description Handles check for interaction handling.
+ * @param interaction - Input interaction required to run this routine.
+ * @param cfg - Input cfg required to run this routine.
+ * @returns True when the check passes; otherwise false.
  */
 function staffCheck(interaction: ButtonInteraction, cfg: any): boolean {
   try {
@@ -44,8 +51,10 @@ function staffCheck(interaction: ButtonInteraction, cfg: any): boolean {
 }
 
 /**
- * Handle ticket-related button interactions.
- * This function resolves to void (Promise<void>) — it awaits replies/showModal/etc and then returns.
+ * @description Handles ticket button for interaction handling.
+ * @param client - Input client required to handle this routine.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Completes after applying side effects for this routine.
  */
 export async function handleTicketButton(
   client: CustomClient,
@@ -64,7 +73,7 @@ export async function handleTicketButton(
     if (id.startsWith("ticket_claim_")) {
       if (!staffCheck(interaction, cfg) && !isHelper) {
         await interaction.reply({
-          ...buildFeedbackPayload({
+          ...buildMessagePayload({
             tone: "error",
             title: "Permission Required",
             body: "You don't have permission to claim this ticket.",
@@ -81,7 +90,7 @@ export async function handleTicketButton(
       });
       if (!doc) {
         await interaction.reply({
-          ...buildFeedbackPayload({
+          ...buildMessagePayload({
             tone: "error",
             title: "Ticket Not Found",
             body: "Ticket not found in DB.",
@@ -109,7 +118,7 @@ export async function handleTicketButton(
       }
 
       await interaction.reply({
-        ...buildFeedbackPayload({
+        ...buildMessagePayload({
           tone: "success",
           title: "Ticket Claimed",
           body: `Ticket #${ticketId} claimed by <@${interaction.user.id}>.`,
@@ -126,7 +135,7 @@ export async function handleTicketButton(
     if (id.startsWith("ticket_close_reason_")) {
       if (!isHelper) {
         await interaction.reply({
-          ...buildFeedbackPayload({
+          ...buildMessagePayload({
             tone: "error",
             title: "Permission Required",
             body: "Only ticket helpers can close with a reason.",
@@ -170,7 +179,7 @@ export async function handleTicketButton(
       });
       if (!doc) {
         await interaction.reply({
-          ...buildFeedbackPayload({
+          ...buildMessagePayload({
             tone: "error",
             title: "Ticket Not Found",
             body: "Ticket not found in DB.",
@@ -183,7 +192,7 @@ export async function handleTicketButton(
       const isCreator = doc.creatorId === interaction.user.id;
       if (!isCreator && !isHelper) {
         await interaction.reply({
-          ...buildFeedbackPayload({
+          ...buildMessagePayload({
             tone: "error",
             title: "Permission Required",
             body: "You don't have permission to close this ticket.",
@@ -208,7 +217,7 @@ export async function handleTicketButton(
         .setStyle(ButtonStyle.Secondary);
       const row = new ActionRowBuilder<ButtonBuilder>().addComponents(yes, no);
 
-      const prompt = buildFeedbackPayload({
+      const prompt = buildMessagePayload({
         tone: "info",
         title: "Close Ticket",
         body: "Do you want a transcript of this ticket?",
@@ -235,7 +244,7 @@ export async function handleTicketButton(
       // Expect: ["ticket","confirm","close","yes","<ticketId>","<closerId>"]
       if (parts.length < 6) {
         await interaction.reply({
-          ...buildFeedbackPayload({
+          ...buildMessagePayload({
             tone: "error",
             title: "Invalid Confirmation",
             body: "Malformed confirmation ID.",
@@ -250,7 +259,7 @@ export async function handleTicketButton(
       const closerId = parts[5];
       if (String(interaction.user.id) !== String(closerId)) {
         await interaction.reply({
-          ...buildFeedbackPayload({
+          ...buildMessagePayload({
             tone: "error",
             title: "Not For You",
             body: "This confirmation is not for you.",
@@ -269,7 +278,7 @@ export async function handleTicketButton(
       });
       if (!ticket) {
         await interaction.editReply(
-          buildFeedbackPayload({
+          buildMessagePayload({
             tone: "error",
             title: "Ticket Not Found",
             body: "Ticket record not found.",
@@ -281,7 +290,7 @@ export async function handleTicketButton(
       const channel = interaction.channel;
       if (!channel) {
         await interaction.editReply(
-          buildFeedbackPayload({
+          buildMessagePayload({
             tone: "error",
             title: "Channel Not Found",
             body: "Channel not found.",
@@ -387,7 +396,7 @@ export async function handleTicketButton(
         } catch {}
 
         await interaction.editReply(
-          buildFeedbackPayload({
+          buildMessagePayload({
             tone: "success",
             title: "Ticket Closed",
             body: `Ticket #${ticketId} closed.`,
@@ -400,7 +409,7 @@ export async function handleTicketButton(
           if (filepath && fs.existsSync(filepath)) fs.unlinkSync(filepath);
         } catch {}
         await interaction.editReply(
-          buildFeedbackPayload({
+          buildMessagePayload({
             tone: "error",
             title: "Ticket Close Failed",
             body: "An error occurred while closing the ticket.",
@@ -414,7 +423,7 @@ export async function handleTicketButton(
     // unknown button
     // -------------------------
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Unknown Action",
         body: "Unknown ticket action.",
@@ -426,7 +435,7 @@ export async function handleTicketButton(
     logger.error("[TICKET BUTTON] Uncaught error", err);
     try {
       await interaction.reply({
-        ...buildFeedbackPayload({
+        ...buildMessagePayload({
           tone: "error",
           title: "Unexpected Error",
           body: "An unexpected error occurred handling the button.",

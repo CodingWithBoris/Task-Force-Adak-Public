@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/docDiff.ts
+ * @description Provides reusable doc diff utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import { diffLines } from "diff";
 
 const DEFAULT_MAX_CHARS = 120_000;
@@ -7,6 +11,13 @@ export type DocDiffResult = {
   truncated: boolean;
 };
 
+/**
+ * @description Builds doc diff for shared utility behavior.
+ * @param oldText - Input old text required to build the required output.
+ * @param newText - Input new text required to build the required output.
+ * @param maxChars - Input max chars required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildDocDiff(
   oldText: string,
   newText: string,

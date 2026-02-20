@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/forceCaseDocLog.ts
+ * @description Provides the force case doc log maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import {
   AttachmentBuilder,
   ContainerBuilder,
@@ -15,10 +19,20 @@ import { getCaseLogChannelId } from "../utils/caseConfig";
 import { buildDocDiff } from "../utils/docDiff";
 import logger from "../utils/logger";
 
+/**
+ * @description Handles text for maintenance script execution.
+ * @param text - Input text required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function hashText(text: string): string {
   return crypto.createHash("sha256").update(text).digest("hex");
 }
 
+/**
+ * @description Resolves editor label for maintenance script execution.
+ * @param email - Input email required to resolve runtime values.
+ * @returns Resolves when the routine has finished.
+ */
 async function resolveEditorLabel(email?: string): Promise<string> {
   if (!email) return "Unknown Discord ID";
   const profile = await InvestigatorProfileModel.findOne({ emails: email }).lean();
@@ -26,6 +40,10 @@ async function resolveEditorLabel(email?: string): Promise<string> {
   return `<@${profile.discordId}> | ${profile.discordId}`;
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const client = new CustomClient();
   const token =

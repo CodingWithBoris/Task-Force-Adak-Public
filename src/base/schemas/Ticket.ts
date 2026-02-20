@@ -1,3 +1,7 @@
+/**
+ * @file src/base/schemas/Ticket.ts
+ * @description Defines the ticket Mongoose schema/model with persisted fields, defaults, and structure required by TF-A data workflows.
+ */
 // src/base/schema/Ticket.ts
 import { Schema, model, Document } from "mongoose";
 

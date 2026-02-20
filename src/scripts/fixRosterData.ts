@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/fixRosterData.ts
+ * @description Provides the fix roster data maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import mongoose from "mongoose";
 import RosterEntryModel from "../base/schemas/RosterEntry";
 import IConfig from "../base/interfaces/IConfig";
@@ -12,6 +16,12 @@ import { loadConfig } from "../utils/configLoader";
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Handles equal for maintenance script execution.
+ * @param a - Input a required to run this routine.
+ * @param b - Input b required to run this routine.
+ * @returns True when the check passes; otherwise false.
+ */
 function mapsEqual(a: Map<string, Date>, b: Map<string, Date>): boolean {
   if (a.size !== b.size) return false;
   for (const [k, v] of a.entries()) {
@@ -22,6 +32,10 @@ function mapsEqual(a: Map<string, Date>, b: Map<string, Date>): boolean {
   return true;
 }
 
+/**
+ * @description Executes the main routine for maintenance script execution.
+ * @returns Resolves when the routine has finished.
+ */
 async function run() {
   await mongoose.connect(config.mongoURI);
   logger.info("[fixRosterData] Connected to Mongo.");

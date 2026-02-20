@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/buttons/caseReviewButtons.ts
+ * @description Defines interaction handling for case review buttons, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import {
   ButtonInteraction,
   ChannelType,
@@ -20,8 +24,13 @@ import {
   buildCaseReviewContainer,
 } from "../../utils/caseMessages";
 import logger from "../../utils/logger";
-import { buildFeedbackPayload } from "../../utils/feedback";
+import { buildMessagePayload } from "../../utils/messages";
 
+/**
+ * @description Formats date label for interaction handling.
+ * @param date - Input date required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatDateLabel(date: Date): string {
   const month = date.getMonth() + 1;
   const day = date.getDate();
@@ -29,13 +38,19 @@ function formatDateLabel(date: Date): string {
   return `${month}.${day}.${year}`;
 }
 
+/**
+ * @description Handles case review button for interaction handling.
+ * @param client - Input client required to handle this routine.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function handleCaseReviewButton(
   client: CustomClient,
   interaction: ButtonInteraction,
 ): Promise<void> {
   if (!interaction.inGuild() || !interaction.guild) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Guild Required",
         body: "This action must be used in a server.",
@@ -53,7 +68,7 @@ export async function handleCaseReviewButton(
   const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
   if (!member) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Role Check Failed",
         body: "Unable to verify your roles.",
@@ -66,7 +81,7 @@ export async function handleCaseReviewButton(
   const managerRoles = getCaseManagerRoleIds(client.config);
   if (!managerRoles.length || !member.roles.cache.some((role) => managerRoles.includes(role.id))) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Permission Required",
         body: "You do not have permission to manage case reviews.",
@@ -79,7 +94,7 @@ export async function handleCaseReviewButton(
   const record = await InvestigationCaseModel.findById(caseId).exec();
   if (!record) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Case Not Found",
         body: "Case not found.",
@@ -91,7 +106,7 @@ export async function handleCaseReviewButton(
 
   if (record.status !== "Pending") {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "warning",
         title: "Already Reviewed",
         body: "This case has already been reviewed.",
@@ -110,7 +125,7 @@ export async function handleCaseReviewButton(
     const container = buildCaseReviewContainer(record, interaction.guild.name);
     await interaction.message.edit({ components: [container] }).catch(() => null);
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Case Rejected",
         body: "Case rejected.",
@@ -258,7 +273,7 @@ export async function handleCaseReviewButton(
   const forumChannelId = getCaseForumChannelId(client.config, record.caseType as CaseType);
   if (!forumChannelId) {
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "error",
         title: "Forum Not Configured",
         body: "Forum channel not configured for this case type.",
@@ -270,7 +285,7 @@ export async function handleCaseReviewButton(
   const forumChannel = await interaction.guild.channels.fetch(forumChannelId).catch(() => null);
   if (!forumChannel || forumChannel.type !== ChannelType.GuildForum) {
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "error",
         title: "Forum Unavailable",
         body: "Forum channel is missing or invalid.",
@@ -300,7 +315,7 @@ export async function handleCaseReviewButton(
   } catch (err) {
     logger.error("[CaseReview] Failed to create forum post", err);
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "error",
         title: "Forum Post Failed",
         body: "Failed to create forum post for this case.",
@@ -312,7 +327,7 @@ export async function handleCaseReviewButton(
   const reviewContainer = buildCaseReviewContainer(record, interaction.guild.name);
   await interaction.message.edit({ components: [reviewContainer] }).catch(() => null);
   await interaction.editReply(
-    buildFeedbackPayload({
+    buildMessagePayload({
       tone: "success",
       title: "Case Accepted",
       body: "Case accepted and posted to the forum.",

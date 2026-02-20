@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/eid/eidCore.ts
+ * @description Provides reusable eid core utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import path from "path";
 import { CacheType, ChatInputCommandInteraction, GuildMember } from "discord.js";
 import CustomClient from "../../base/classes/CustomClient";
@@ -16,6 +20,12 @@ import { buildDocId, generateFakeDocId } from "./eidDocId";
 import { formatPaygrade, resolveRankIconSlug } from "./eidRanks";
 import { renderCard, renderCardBuffer } from "./eidRender";
 
+/**
+ * @description Creates eid attachment for shared utility behavior.
+ * @param interaction - Input interaction required to create the required output.
+ * @param opts - Input opts required to create the required output.
+ * @returns Resolves when the routine has finished.
+ */
 export async function createEidAttachment(
   interaction: ChatInputCommandInteraction<CacheType>,
   opts: CreateEidOptions
@@ -108,6 +118,11 @@ export async function createEidAttachment(
   };
 }
 
+/**
+ * @description Handles prefix for shared utility behavior.
+ * @param name - Input name required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 export function stripPrefix(name: string): string {
   const withoutBracket = name.replace(/^\[[^\]]+\]\s*/g, "").trim();
   const pipeIndex = withoutBracket.indexOf("|");
@@ -122,6 +137,12 @@ export function stripPrefix(name: string): string {
   return withoutBracket.replace(/^(?:[A-Z]{1,4}(?:[-\s]?\d{1,2})?)\s+/i, "").trim();
 }
 
+/**
+ * @description Handles company for shared utility behavior.
+ * @param member - Input member required to run this routine.
+ * @param config - Input config required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 export function findCompany(member: GuildMember, config: IConfig): string {
   const raw = (config.companies ?? config.Companies ?? {}) as Record<string, string | string[]>;
 
@@ -138,6 +159,12 @@ export function findCompany(member: GuildMember, config: IConfig): string {
   return "Unknown";
 }
 
+/**
+ * @description Handles rank for shared utility behavior.
+ * @param member - Input member required to run this routine.
+ * @param config - Input config required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 export function findRank(member: GuildMember, config: IConfig): { rankKey?: string; paygrade?: string } {
   const rankMapping = config.rankRoles ?? config.RankSystem ?? {};
   for (const [key, roleId] of Object.entries(rankMapping)) {
@@ -148,6 +175,11 @@ export function findRank(member: GuildMember, config: IConfig): { rankKey?: stri
   return {};
 }
 
+/**
+ * @description Renders eid preview for shared utility behavior.
+ * @param opts - Input opts required to render output content.
+ * @returns Resolves when the routine has finished.
+ */
 export async function renderEidPreview(opts: EidPreviewOptions): Promise<EidPreviewResult> {
   const kind = opts.kind;
   const fakeTarget = opts.spoof;

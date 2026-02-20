@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+/**
+ * @file src/scripts/dmByRole.ts
+ * @description Provides the dm by role maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 
 import { Client, GatewayIntentBits, Partials } from "discord.js";
 import logger from "../utils/logger";
@@ -14,6 +18,10 @@ const MESSAGE_1 = "Please verify and apply within Task Force - Adak";
 const MESSAGE_2 =
   "Hello, we have noticed you haven't applied within Task force - Adak please head over to the <#1440023896609783870>";
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const token = process.env.TOKEN || process.env.DISCORD_TOKEN || config.token;
 

@@ -1,9 +1,19 @@
+/**
+ * @file src/interactions/selects/rgeTagSelect.ts
+ * @description Defines interaction handling for rge tag select, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import { MessageFlagsBitField, StringSelectMenuInteraction } from "discord.js";
 import CustomClient from "../../base/classes/CustomClient";
 import RgeRequestModel from "../../base/schemas/RgeRequest";
 import { getRgeDecisionRoleIds, getRgeForumTagIds } from "../../utils/rgeRequests";
 import logger from "../../utils/logger";
 
+/**
+ * @description Handles rge tag select for interaction handling.
+ * @param client - Input client required to handle this routine.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function handleRgeTagSelect(
   client: CustomClient,
   interaction: StringSelectMenuInteraction,

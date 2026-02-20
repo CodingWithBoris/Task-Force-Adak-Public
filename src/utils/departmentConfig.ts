@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/departmentConfig.ts
+ * @description Provides reusable department config utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import { ApplicationCommandOptionChoiceData } from "discord.js";
 import IConfig from "../base/interfaces/IConfig";
 
@@ -52,6 +56,11 @@ export const DEPARTMENT_RANK_CHOICES: ApplicationCommandOptionChoiceData<string>
 const SUBDEPT_RANK_ORDER: DepartmentRankKey[] = ["junior", "officers", "senior"];
 const DEPT_RANK_ORDER: DepartmentRankKey[] = ["junior", "officers", "senior", "lead"];
 
+/**
+ * @description Handles label for shared utility behavior.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeLabel(input?: string | null): string | null {
   if (!input) return null;
   const trimmed = input.trim();
@@ -59,6 +68,12 @@ function normalizeLabel(input?: string | null): string | null {
   return trimmed.toLowerCase().replace(/\s+/g, " ");
 }
 
+/**
+ * @description Resolves key for shared utility behavior.
+ * @param map - Input map required to resolve runtime values.
+ * @param input - Input input required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolveKey(map: Record<string, unknown>, input?: string | null): string | null {
   const normalized = normalizeLabel(input);
   if (!normalized) return null;
@@ -68,10 +83,20 @@ function resolveKey(map: Record<string, unknown>, input?: string | null): string
   return null;
 }
 
+/**
+ * @description Retrieves department map for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getDepartmentMap(config: IConfig): Record<string, string> {
   return (config.departments ?? (config as any).Departments ?? {}) as Record<string, string>;
 }
 
+/**
+ * @description Retrieves sub department map for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getSubDepartmentMap(config: IConfig): Record<string, Record<string, string>> {
   return (config.subDepartments ?? (config as any).SubDepartments ?? {}) as Record<
     string,
@@ -79,10 +104,20 @@ function getSubDepartmentMap(config: IConfig): Record<string, Record<string, str
   >;
 }
 
+/**
+ * @description Retrieves department rank map for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getDepartmentRankMap(config: IConfig): Record<string, DepartmentRankConfig> {
   return (config.departmentRanks ?? {}) as Record<string, DepartmentRankConfig>;
 }
 
+/**
+ * @description Handles department role ids for shared utility behavior.
+ * @param config - Input config required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 export function collectDepartmentRoleIds(config: IConfig): string[] {
   const ids = new Set<string>();
   for (const roleId of Object.values(getDepartmentMap(config))) {
@@ -96,6 +131,11 @@ export function collectDepartmentRoleIds(config: IConfig): string[] {
   return [...ids];
 }
 
+/**
+ * @description Builds department map for shared utility behavior.
+ * @param config - Input config required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildDepartmentMap(config: IConfig): Record<string, DepartmentInfo> {
   const map: Record<string, DepartmentInfo> = {};
   for (const [label, roleId] of Object.entries(getDepartmentMap(config))) {
@@ -106,11 +146,22 @@ export function buildDepartmentMap(config: IConfig): Record<string, DepartmentIn
   return map;
 }
 
+/**
+ * @description Builds department choices for shared utility behavior.
+ * @param config - Input config required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildDepartmentChoices(config: IConfig): ApplicationCommandOptionChoiceData<string>[] {
   const map = buildDepartmentMap(config);
   return Object.values(map).map((dept) => ({ name: dept.label, value: dept.label }));
 }
 
+/**
+ * @description Resolves department info for shared utility behavior.
+ * @param config - Input config required to resolve runtime values.
+ * @param input - Input input required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 export function resolveDepartmentInfo(config: IConfig, input?: string | null): DepartmentInfo | null {
   const key = normalizeLabel(input);
   if (!key) return null;
@@ -118,6 +169,12 @@ export function resolveDepartmentInfo(config: IConfig, input?: string | null): D
   return map[key] ?? null;
 }
 
+/**
+ * @description Resolves department key for sub map for shared utility behavior.
+ * @param subDepartments - Input sub departments required to resolve runtime values.
+ * @param departmentLabel - Input department label required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolveDepartmentKeyForSubMap(
   subDepartments: Record<string, Record<string, string>>,
   departmentLabel: string
@@ -125,6 +182,12 @@ function resolveDepartmentKeyForSubMap(
   return resolveKey(subDepartments, departmentLabel);
 }
 
+/**
+ * @description Builds sub department choices for shared utility behavior.
+ * @param config - Input config required to build the required output.
+ * @param departmentLabel - Input department label required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildSubDepartmentChoices(
   config: IConfig,
   departmentLabel?: string | null
@@ -145,6 +208,13 @@ export function buildSubDepartmentChoices(
   return Object.keys(subMap[key]).map((sub) => ({ name: sub, value: sub }));
 }
 
+/**
+ * @description Resolves sub department info for shared utility behavior.
+ * @param config - Input config required to resolve runtime values.
+ * @param departmentLabel - Input department label required to resolve runtime values.
+ * @param subDepartmentLabel - Input sub department label required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 export function resolveSubDepartmentInfo(
   config: IConfig,
   departmentLabel: string,
@@ -163,6 +233,12 @@ export function resolveSubDepartmentInfo(
   };
 }
 
+/**
+ * @description Checks whether sub departments meets expected conditions for shared utility behavior.
+ * @param config - Input config required to evaluate the current condition.
+ * @param departmentLabel - Input department label required to evaluate the current condition.
+ * @returns True when the check passes; otherwise false.
+ */
 export function hasSubDepartments(config: IConfig, departmentLabel: string): boolean {
   const subMap = getSubDepartmentMap(config);
   const deptKey = resolveDepartmentKeyForSubMap(subMap, departmentLabel);
@@ -170,12 +246,22 @@ export function hasSubDepartments(config: IConfig, departmentLabel: string): boo
   return Object.keys(subMap[deptKey] ?? {}).length > 0;
 }
 
+/**
+ * @description Handles department rank for shared utility behavior.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 export function normalizeDepartmentRank(input?: string | null): DepartmentRankKey | null {
   const normalized = normalizeLabel(input);
   if (!normalized) return null;
   return RANK_ALIASES[normalized] ?? null;
 }
 
+/**
+ * @description Formats department rank for shared utility behavior.
+ * @param rank - Input rank required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 export function formatDepartmentRank(rank: DepartmentRankKey): string {
   switch (rank) {
     case "lead":
@@ -191,6 +277,12 @@ export function formatDepartmentRank(rank: DepartmentRankKey): string {
   }
 }
 
+/**
+ * @description Resolves department rank config for shared utility behavior.
+ * @param config - Input config required to resolve runtime values.
+ * @param departmentLabel - Input department label required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 export function resolveDepartmentRankConfig(
   config: IConfig,
   departmentLabel: string
@@ -201,6 +293,14 @@ export function resolveDepartmentRankConfig(
   return rankMap[key] ?? null;
 }
 
+/**
+ * @description Resolves department rank role id for shared utility behavior.
+ * @param config - Input config required to resolve runtime values.
+ * @param departmentLabel - Input department label required to resolve runtime values.
+ * @param rank - Input rank required to resolve runtime values.
+ * @param subDepartmentLabel - Input sub department label required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 export function resolveDepartmentRankRoleId(
   config: IConfig,
   departmentLabel: string,
@@ -222,6 +322,13 @@ export function resolveDepartmentRankRoleId(
   return roleId ? String(roleId) : null;
 }
 
+/**
+ * @description Retrieves rank role ids for context for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @param departmentLabel - Input department label required to retrieve the required data.
+ * @param subDepartmentLabel - Input sub department label required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getRankRoleIdsForContext(
   config: IConfig,
   departmentLabel: string,
@@ -245,6 +352,13 @@ export function getRankRoleIdsForContext(
   return ids;
 }
 
+/**
+ * @description Retrieves rank order for context for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @param departmentLabel - Input department label required to retrieve the required data.
+ * @param subDepartmentLabel - Input sub department label required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getRankOrderForContext(
   config: IConfig,
   departmentLabel: string,

@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/buttons/caseForumButtons.ts
+ * @description Defines interaction handling for case forum buttons, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -18,15 +22,26 @@ import {
   buildCaseForumContainer,
 } from "../../utils/caseMessages";
 import logger from "../../utils/logger";
-import { buildFeedbackPayload } from "../../utils/feedback";
+import { buildMessagePayload } from "../../utils/messages";
 
 const FINAL_STATUSES = new Set(["Completed", "Halted", "Reported", "Rejected"]);
 
+/**
+ * @description Retrieves emails for user for interaction handling.
+ * @param discordId - Input discord id required to retrieve the required data.
+ * @returns Resolves when the routine has finished.
+ */
 async function getEmailsForUser(discordId: string): Promise<string[]> {
   const profile = await InvestigatorProfileModel.findOne({ discordId }).lean();
   return profile?.emails ?? [];
 }
 
+/**
+ * @description Formats investigator lines for interaction handling.
+ * @param guild - Input guild required to format outgoing content.
+ * @param ids - Input ids required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatInvestigatorLines(
   guild: ButtonInteraction["guild"],
   ids: string[],
@@ -41,6 +56,12 @@ function formatInvestigatorLines(
   });
 }
 
+/**
+ * @description Updates forum message for interaction handling.
+ * @param interaction - Input interaction required to update existing data.
+ * @param record - Input record required to update existing data.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function updateForumMessage(
   interaction: ButtonInteraction,
   record: any,
@@ -64,13 +85,19 @@ async function updateForumMessage(
   await starter.edit({ components: [container, ...rows] }).catch(() => null);
 }
 
+/**
+ * @description Handles case forum button for interaction handling.
+ * @param client - Input client required to handle this routine.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function handleCaseForumButton(
   client: CustomClient,
   interaction: ButtonInteraction,
 ): Promise<void> {
   if (!interaction.inGuild() || !interaction.guild) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Guild Required",
         body: "This action must be used in a server.",
@@ -89,7 +116,7 @@ export async function handleCaseForumButton(
   const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
   if (!member) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Role Check Failed",
         body: "Unable to verify your roles.",
@@ -102,7 +129,7 @@ export async function handleCaseForumButton(
   const managerRoles = getCaseManagerRoleIds(client.config);
   if (!managerRoles.length || !member.roles.cache.some((role) => managerRoles.includes(role.id))) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Permission Required",
         body: "You do not have permission to manage cases.",
@@ -115,7 +142,7 @@ export async function handleCaseForumButton(
   const record = await InvestigationCaseModel.findById(caseId).exec();
   if (!record) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Case Not Found",
         body: "Case not found.",
@@ -135,7 +162,7 @@ export async function handleCaseForumButton(
       record.status !== "Rejected";
     if (!allowStatusChange) {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "warning",
           title: "Already Finalized",
           body: "This case is already finalized.",
@@ -148,7 +175,7 @@ export async function handleCaseForumButton(
   if (action === "claim") {
     if (record.leadInvestigatorId) {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "warning",
           title: "Already Assigned",
           body: "This case already has a lead investigator.",
@@ -160,7 +187,7 @@ export async function handleCaseForumButton(
     const emails = await getEmailsForUser(interaction.user.id);
     if (!emails.length) {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "warning",
           title: "Email Required",
           body: "No investigator email on file. A Senior or Lead must add it first.",
@@ -189,7 +216,7 @@ export async function handleCaseForumButton(
 
     await updateForumMessage(interaction, record);
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Case Claimed",
         body: "Case claimed. You are now the lead investigator.",
@@ -201,7 +228,7 @@ export async function handleCaseForumButton(
   if (action === "join") {
     if (record.investigatorIds.includes(interaction.user.id)) {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "warning",
           title: "Already Assigned",
           body: "You are already an investigator on this case.",
@@ -213,7 +240,7 @@ export async function handleCaseForumButton(
     const emails = await getEmailsForUser(interaction.user.id);
     if (!emails.length) {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "warning",
           title: "Email Required",
           body: "No investigator email on file. A Senior or Lead must add it first.",
@@ -239,7 +266,7 @@ export async function handleCaseForumButton(
 
     await updateForumMessage(interaction, record);
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Case Updated",
         body: "You have joined this case.",
@@ -251,7 +278,7 @@ export async function handleCaseForumButton(
   if (action === "leave") {
     if (!record.investigatorIds.includes(interaction.user.id)) {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "warning",
           title: "Not Listed",
           body: "You are not listed as an investigator.",
@@ -271,7 +298,7 @@ export async function handleCaseForumButton(
           .setLabel("Cancel")
           .setStyle(ButtonStyle.Secondary),
       );
-      const confirmPrompt = buildFeedbackPayload({
+      const confirmPrompt = buildMessagePayload({
         tone: "warning",
         title: "Confirm Leave",
         body: "You are the lead investigator. Are you sure you want to leave this case?",
@@ -297,7 +324,7 @@ export async function handleCaseForumButton(
     }
     await updateForumMessage(interaction, record);
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Case Updated",
         body: "You have left the case.",
@@ -309,7 +336,7 @@ export async function handleCaseForumButton(
   if (action === "leave_confirm") {
     if (record.leadInvestigatorId !== interaction.user.id) {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "error",
           title: "Not Allowed",
           body: "Only the lead investigator can confirm this.",
@@ -334,7 +361,7 @@ export async function handleCaseForumButton(
 
     await updateForumMessage(interaction, record);
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Case Updated",
         body: "You left the case as lead investigator.",
@@ -345,7 +372,7 @@ export async function handleCaseForumButton(
 
   if (action === "leave_cancel") {
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "info",
         title: "Leave Cancelled",
         body: "Leave cancelled.",
@@ -366,7 +393,7 @@ export async function handleCaseForumButton(
     const target = statusMap[tagKey ?? ""];
     if (!target) {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "error",
           title: "Unknown Action",
           body: "Unknown tag action.",
@@ -409,7 +436,7 @@ export async function handleCaseForumButton(
 
     await updateForumMessage(interaction, record);
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Status Updated",
         body: "Case status updated.",
@@ -419,7 +446,7 @@ export async function handleCaseForumButton(
   }
 
   await interaction.editReply(
-    buildFeedbackPayload({
+    buildMessagePayload({
       tone: "error",
       title: "Unknown Action",
       body: "Unknown case action.",

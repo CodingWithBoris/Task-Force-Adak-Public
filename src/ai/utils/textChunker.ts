@@ -1,3 +1,13 @@
+/**
+ * @file src/ai/utils/textChunker.ts
+ * @description Provides helper utilities for text chunker to support TF-A AI preprocessing, formatting, and shared pipeline behavior.
+ */
+/**
+ * @description Handles long chunk for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @param maxLength - Input max length required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function splitLongChunk(text: string, maxLength: number): string[] {
   const chunks: string[] = [];
   let start = 0;
@@ -29,6 +39,12 @@ function splitLongChunk(text: string, maxLength: number): string[] {
   return chunks;
 }
 
+/**
+ * @description Handles text for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @param maxLength - Input max length required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 export function chunkText(text: string, maxLength = 800): string[] {
   const chunks: string[] = [];
   let buffer = "";

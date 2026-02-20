@@ -1,6 +1,15 @@
+/**
+ * @file src/interactions/components/uniforms/clubs/index.ts
+ * @description Defines interaction handling for clubs module, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import { UniformVariant } from "../types";
 import { buildUniformPanel } from "../../info/uniformTemplate";
 
+/**
+ * @description Handles logic for interaction handling.
+ * @param lines - Input lines required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 const wrap = (lines: string[]) => [lines.join("\n")];
 const heading = "# Clubs Company";
 const formalToggle = {
@@ -26,22 +35,18 @@ export const clubsUniforms: UniformVariant[] = [
   {
     customId: "uniform_clubs_pilot",
     label: "Pilot",
-    build: () =>
+      build: () =>
       buildUniformPanel({
         heading: `${heading} - Flight (Pilot)`,
         body: wrap([
-          "**Uniform**: Flight Suit - Sage/Green",
-          "**Helmet**: HGU or INTEL Flight - Sage",
-          "> NVG mount approved for night sorties",
-          "> Visor down during rotor ops",
-          "**Headgear / Face**:",
-          "> Aviation headset or boom mic",
-          "> O2 mask optional",
-          "**Vest**: Aircrew survival vest - Sage/Green",
-          "> Radio + med pouch + signal panel",
-          "**Backpack**: Small assault/medic pack - Green",
-          "**Belt**: Rigger/Rescue - Sage/Green",
-          "**Notes**: Secure loose items; kneeboard/tablet ready for ATC calls.",
+          "**Apparel Top**: Pace Rugby - Black",
+          "**Apparel Bottom**: BDU - Navy Blue",
+          "**Helmet**: HGU-56/P - Black",
+          "> Visor and NVGs fitted",
+          "> No Maxillofacial Shield",
+          "**Chest Rig**: Arbiter V - Black (w/ Radio)",
+          "**Belt**: Task Force - Black (w/ 6354DO holster - Black)",
+          "**Backpack**: M9 Assault Medical Bag",
         ]),
         gallery: galleryImages.pilot,
         toggle: formalToggle,

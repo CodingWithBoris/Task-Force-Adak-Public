@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/department/department.promote.ts
+ * @description Implements the department promote command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import { CacheType, ChatInputCommandInteraction, GuildMember } from "discord.js";
 import SubCommand from "../../base/classes/SubCommand";
 import CustomClient from "../../base/classes/CustomClient";
@@ -12,18 +16,32 @@ import {
   resolveSubDepartmentInfo,
 } from "../../utils/departmentConfig";
 import logger from "../../utils/logger";
-import { buildFeedbackPayload } from "../../utils/feedback";
+import { buildMessagePayload } from "../../utils/messages";
 
+/**
+ * @description Handles sub department for command processing.
+ * @param label - Input label required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function describeSubDepartment(label?: string): string {
   return label ? `Sub-department: **${label}**` : "Sub-department: None";
 }
 
 export default class DepartmentPromoteSubcommand extends SubCommand {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes DepartmentPromoteSubcommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, { name: "department.promote" });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply({
         content: "This command can only be used in a server.",
@@ -194,7 +212,7 @@ export default class DepartmentPromoteSubcommand extends SubCommand {
     ].join("\n");
 
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Department Promotion",
         body: description,

@@ -1,19 +1,29 @@
+/**
+ * @file src/commands/log/log.event.ts
+ * @description Implements the log event command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 // src/commands/log/log.events.ts
-import {
-  ChatInputCommandInteraction,
-  GuildMember
-} from "discord.js";
+import { ChatInputCommandInteraction, GuildMember } from "discord.js";
 import SubCommand from "../../base/classes/SubCommand";
 import CustomClient from "../../base/classes/CustomClient";
-import { updateLastSeen } from "../../utils/rosterUtils";
+import RosterEntryModel from "../../base/schemas/RosterEntry";
 import StatisticsService from "../../base/services/StatisticsService";
 import { canUseEventLogs } from "../../utils/logAccess";
 
 export default class LogEvents extends SubCommand {
+  /**
+   * @description Initializes LogEvents with dependencies required for command processing.
+   * @param client - Input client required to run this routine.
+   */
   constructor(client: CustomClient) {
     super(client, { name: "log.events" });
   }
 
+  /**
+   * @description Executes the main routine for command processing.
+   * @param interaction - Input interaction required to execute the routine.
+   * @returns Resolves when the routine has finished.
+   */
   async Execute(interaction: ChatInputCommandInteraction) {
     if (!interaction.guild) {
       return interaction.reply({
@@ -51,7 +61,7 @@ export default class LogEvents extends SubCommand {
 
     // Collect attendees
     const attendees = Array.from(
-      voiceChannel.members.values()
+      voiceChannel.members.values(),
     ) as GuildMember[];
     const attendeeTags =
       attendees.map((m) => `<@${m.user.id}>`).join("\n> ") || "None";
@@ -83,8 +93,15 @@ export default class LogEvents extends SubCommand {
     await interaction.reply({ content: logMessage, ephemeral: true });
 
     // Update roster lastSeen for host and attendees
+    const now = new Date();
     await Promise.all(
-      [member, ...attendees].map(m => updateLastSeen(m.user.id))
+      [member, ...attendees].map((m) =>
+        RosterEntryModel.findOneAndUpdate(
+          { discordId: m.user.id },
+          { lastEvent: now },
+          { upsert: false },
+        ),
+      ),
     );
 
     const participantIds = attendees
@@ -92,7 +109,7 @@ export default class LogEvents extends SubCommand {
       .map((m) => m.user.id);
     await StatisticsService.recordEventParticipants(
       interaction.guild.id,
-      participantIds
+      participantIds,
     );
   }
 }

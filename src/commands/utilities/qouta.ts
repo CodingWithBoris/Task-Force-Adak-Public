@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/utilities/qouta.ts
+ * @description Implements the qouta command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   ApplicationCommandOptionType,
   ChatInputCommandInteraction,
@@ -23,6 +27,11 @@ const ROLE_CHOICES = [
   { name: "Co-host", value: "cohost" },
 ];
 
+/**
+ * @description Parses message reference for command processing.
+ * @param input - Input input required to parse incoming input.
+ * @returns Returns the computed result for this routine.
+ */
 function parseMessageReference(input: string): MessageRef | null {
   const trimmed = input.trim().replace(/^<|>$/g, "");
   const match = trimmed.match(MESSAGE_LINK_REGEX);
@@ -38,6 +47,13 @@ function parseMessageReference(input: string): MessageRef | null {
   return null;
 }
 
+/**
+ * @description Fetches message by id for command processing.
+ * @param interaction - Input interaction required to fetch required data.
+ * @param channelId - Input channel id required to fetch required data.
+ * @param messageId - Input message id required to fetch required data.
+ * @returns Resolves when the routine has finished.
+ */
 async function fetchMessageById(
   interaction: ChatInputCommandInteraction,
   channelId: string,
@@ -53,7 +69,11 @@ async function fetchMessageById(
 }
 
 export default class QoutaCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes QoutaCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "qouta",
       description: "Record your event host/co-host quota for a log message",
@@ -79,7 +99,12 @@ export default class QoutaCommand extends Command {
     });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction) {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(interaction: ChatInputCommandInteraction) {
     if (!interaction.guild) {
       return interaction.reply({
         content: "This command can only be used in a server.",

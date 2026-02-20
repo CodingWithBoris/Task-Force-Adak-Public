@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/forceSecondPlatoon.ts
+ * @description Provides the force second platoon maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import { Client, GatewayIntentBits, GuildMember } from "discord.js";
 import mongoose from "mongoose";
 import IConfig from "../base/interfaces/IConfig";
@@ -13,6 +17,10 @@ const DEFAULT_DELAY_MS = 350;
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Parses args for maintenance script execution.
+ * @returns Returns the computed result for this routine.
+ */
 function parseArgs(): ArgMap {
   const args: ArgMap = {};
   const parts = process.argv.slice(2);
@@ -31,15 +39,31 @@ function parseArgs(): ArgMap {
   return args;
 }
 
+/**
+ * @description Handles label for maintenance script execution.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeLabel(input?: string | null): string {
   return (input ?? "").trim().toLowerCase();
 }
 
+/**
+ * @description Builds company role map for maintenance script execution.
+ * @param cfg - Input cfg required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildCompanyRoleMap(cfg: IConfig): Array<{ label: string; roleId: string }> {
   const entries = Object.entries(cfg.companies ?? cfg.Companies ?? {});
   return entries.map(([label, roleId]) => ({ label, roleId: String(roleId) }));
 }
 
+/**
+ * @description Resolves company from roles for maintenance script execution.
+ * @param member - Input member required to resolve runtime values.
+ * @param companyRoles - Input company roles required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolveCompanyFromRoles(
   member: GuildMember,
   companyRoles: Array<{ label: string; roleId: string }>
@@ -52,10 +76,19 @@ function resolveCompanyFromRoles(
   return null;
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @param ms - Input ms required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const args = parseArgs();
   const guildId = typeof args.guild === "string" ? args.guild : config.guildId;

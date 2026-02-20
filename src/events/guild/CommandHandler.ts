@@ -1,3 +1,7 @@
+/**
+ * @file src/events/guild/CommandHandler.ts
+ * @description Handles the command handler event pipeline for guild-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import { Events, Interaction, CacheType, Collection } from "discord.js";
 import CustomClient from "../../base/classes/CustomClient";
 import Event from "../../base/classes/Event";
@@ -18,6 +22,26 @@ import { handleOfficerDocumentsButton } from "../../interactions/buttons/officer
 import { handleRgeRequestButton } from "../../interactions/buttons/rgeRequestButtons";
 import { handleCaseReviewButton } from "../../interactions/buttons/caseReviewButtons";
 import { handleCaseForumButton } from "../../interactions/buttons/caseForumButtons";
+import { handleLoreTheaterButton } from "../../interactions/buttons/loreTheaterButtons";
+import { handleTicTacToeButton } from "../../interactions/buttons/ticTacToeButtons";
+import { handleConnect4Button } from "../../interactions/buttons/connect4Buttons";
+import { handleHangmanButton } from "../../interactions/buttons/hangmanButtons";
+import { handleTriviaButton } from "../../interactions/buttons/triviaButtons";
+import { handleWordleButton } from "../../interactions/buttons/wordleButtons";
+import { handleIdleButton } from "../../interactions/buttons/idleButtons";
+import { handleChessButton } from "../../interactions/buttons/chessButtons";
+import { handleHangmanModal } from "../../interactions/modals/hangmanModals";
+import { handleWordleModal } from "../../interactions/modals/wordleModals";
+import { handleChessModal } from "../../interactions/modals/chessModals";
+import {
+  handleEventAttendanceModal,
+  handleEventAttendanceButton,
+  handleEventFormatWizardButton,
+  handleEventFormatWizardFieldModal,
+  handleEventFormatWizardModal,
+  handleEventFormatWizardSelect,
+  handleEventFormatWizardTimeModal,
+} from "../../interactions/eventFormatWizard";
 import {
   APPLICATION_ASSIGN_PREFIX,
   APPLICATION_ASSIGN_SELECT_PREFIX,
@@ -35,10 +59,15 @@ import {
 import { handleRepostButton } from "../../interactions/buttons/repostButtons";
 import { handleRgeTagSelect } from "../../interactions/selects/rgeTagSelect";
 import logger from "../../utils/logger";
-import { applyFeedbackToInteraction, buildFeedbackPayload } from "../../utils/feedback";
+import { buildMessagePayload } from "../../utils/messages";
+import ErrorHandler from "../../utils/ErrorHandler";
 
 export default class CommandHandler extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes CommandHandler with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.InteractionCreate,
       description: "Handles slash commands and moderation actions.",
@@ -46,7 +75,12 @@ export default class CommandHandler extends Event {
     });
   }
 
-  async Execute(interaction: Interaction<CacheType>): Promise<void> {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+async Execute(interaction: Interaction<CacheType>): Promise<void> {
     if (interaction.isAutocomplete()) {
       const command = this.client.commands.get(interaction.commandName);
       if (!command) {
@@ -71,8 +105,6 @@ export default class CommandHandler extends Event {
       return;
     }
 
-    applyFeedbackToInteraction(interaction);
-
     const applicationButtonIds = Object.values(APPLICATION_BUTTON_IDS);
     const applicationModalIds = Object.values(APPLICATION_MODAL_IDS);
     // --- Slash commands (your existing code kept here) ---
@@ -83,7 +115,7 @@ export default class CommandHandler extends Event {
 
       if (!command) {
         await interaction.reply({
-          ...buildFeedbackPayload({
+          ...buildMessagePayload({
             tone: "error",
             title: "Command Not Found",
             body: "Command not found.",
@@ -107,7 +139,7 @@ export default class CommandHandler extends Event {
         now < (timestamps.get(interaction.user.id) || 0) + cooldownAmount
       ) {
         await interaction.reply({
-          ...buildFeedbackPayload({
+          ...buildMessagePayload({
             tone: "warning",
             title: "Slow Down",
             body: `Please wait another \`${(((timestamps.get(interaction.user.id) || 0) + cooldownAmount - now) / 1000).toFixed(1)}\` seconds before using \`${command.name}\` again.`,
@@ -135,33 +167,11 @@ export default class CommandHandler extends Event {
           await command.Execute(interaction);
         }
       } catch (ex) {
-        logger.error("Command execution failed", {
-          command: interaction.commandName,
+        await ErrorHandler.handleInteractionError(ex as Error, interaction, {
           subCommand: subCommandKey || undefined,
-          userId: interaction.user.id,
           guildId: interaction.guildId,
           channelId: interaction.channelId,
-          error: ex,
         });
-
-        const errorMessage = {
-          ...buildFeedbackPayload({
-            tone: "error",
-            title: "Command Failed",
-            body: "Something went wrong while running that command.",
-          }),
-          ephemeral: true,
-        };
-
-        if (interaction.deferred || interaction.replied) {
-          await interaction.followUp(errorMessage).catch((replyErr) => {
-            logger.warn("Failed to send command error follow-up", replyErr);
-          });
-        } else {
-          await interaction.reply(errorMessage).catch((replyErr) => {
-            logger.warn("Failed to send command error reply", replyErr);
-          });
-        }
       }
       return;
     }
@@ -189,16 +199,94 @@ export default class CommandHandler extends Event {
     }
 
     if (
+      interaction.isModalSubmit() &&
+      interaction.customId.startsWith("event_format_wizard_time_modal:")
+    ) {
+      await handleEventFormatWizardTimeModal(interaction);
+      return;
+    }
+
+    if (
+      interaction.isModalSubmit() &&
+      interaction.customId.startsWith("event_format_wizard_modal:")
+    ) {
+      await handleEventFormatWizardModal(interaction);
+      return;
+    }
+
+    if (
+      interaction.isModalSubmit() &&
+      interaction.customId.startsWith("event_format_wizard_field_modal:")
+    ) {
+      await handleEventFormatWizardFieldModal(interaction);
+      return;
+    }
+
+    if (
+      interaction.isModalSubmit() &&
+      interaction.customId.startsWith("event_attendance_modal:")
+    ) {
+      await handleEventAttendanceModal(interaction);
+      return;
+    }
+
+    if (
+      interaction.isModalSubmit() &&
+      interaction.customId.startsWith("hangman_modal:")
+    ) {
+      await handleHangmanModal(interaction);
+      return;
+    }
+
+    if (
+      interaction.isModalSubmit() &&
+      interaction.customId.startsWith("wordle_modal:")
+    ) {
+      await handleWordleModal(interaction);
+      return;
+    }
+
+    if (
+      interaction.isModalSubmit() &&
+      interaction.customId.startsWith("chess_modal:")
+    ) {
+      await handleChessModal(interaction);
+      return;
+    }
+
+    if (
       interaction.isStringSelectMenu() &&
       interaction.customId === "ticket_select"
     ) {
       return handleTicketSelect(interaction);
+    }
+
+    if (
+      interaction.isUserSelectMenu() &&
+      interaction.customId.startsWith("event_format_wizard:")
+    ) {
+      await handleEventFormatWizardSelect(interaction);
+      return;
+    }
+    if (
+      interaction.isMentionableSelectMenu() &&
+      interaction.customId.startsWith("event_format_wizard:")
+    ) {
+      await handleEventFormatWizardSelect(interaction);
+      return;
     }
     if (
       interaction.isStringSelectMenu() &&
       interaction.customId === "info_announcements_select"
     ) {
       return handleInfoAnnouncementsSelect(this.client, interaction);
+    }
+    if (
+      interaction.isStringSelectMenu() &&
+      interaction.customId.startsWith("event_format_wizard:")
+    ) {
+      await handleEventFormatWizardSelect(interaction);
+      return;
     }
     if (interaction.isStringSelectMenu() && interaction.customId.startsWith("rge_tags:")) {
       return handleRgeTagSelect(this.client, interaction);
@@ -229,6 +317,16 @@ export default class CommandHandler extends Event {
       return;
     }
 
+    if (interaction.isButton() && interaction.customId.startsWith("event_format_wizard:")) {
+      await handleEventFormatWizardButton(interaction);
+      return;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("event_attendance:")) {
+      await handleEventAttendanceButton(interaction);
+      return;
+    }
+
     if (interaction.isButton() && interaction.customId.startsWith("rge_request:")) {
       await handleRgeRequestButton(this.client, interaction);
       return;
@@ -241,6 +339,11 @@ export default class CommandHandler extends Event {
 
     if (interaction.isButton() && interaction.customId.startsWith("case_forum:")) {
       await handleCaseForumButton(this.client, interaction);
+      return;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("lore_theater:")) {
+      await handleLoreTheaterButton(this.client, interaction);
       return;
     }
 
@@ -260,6 +363,41 @@ export default class CommandHandler extends Event {
 
     if (interaction.isButton() && interaction.customId.startsWith("repost_")) {
       await handleRepostButton(this.client, interaction);
+      return;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("ttt:")) {
+      await handleTicTacToeButton(interaction);
+      return;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("c4:")) {
+      await handleConnect4Button(interaction);
+      return;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("hangman:")) {
+      await handleHangmanButton(interaction);
+      return;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("trivia:")) {
+      await handleTriviaButton(interaction);
+      return;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("wordle:")) {
+      await handleWordleButton(interaction);
+      return;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("idle:")) {
+      await handleIdleButton(interaction);
+      return;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("chess:")) {
+      await handleChessButton(interaction);
       return;
     }
 

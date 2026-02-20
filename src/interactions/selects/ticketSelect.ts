@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/selects/ticketSelect.ts
+ * @description Defines interaction handling for ticket select, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 // src/interactions/selects/ticketSelect.ts
 import {
   StringSelectMenuInteraction,
@@ -7,6 +11,11 @@ import {
   ActionRowBuilder,
 } from "discord.js";
 
+/**
+ * @description Handles ticket select for interaction handling.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Resolves when the routine has finished.
+ */
 export async function handleTicketSelect(interaction: StringSelectMenuInteraction) {
   // select custom id should be "ticket_select"
   const selected = interaction.values[0];

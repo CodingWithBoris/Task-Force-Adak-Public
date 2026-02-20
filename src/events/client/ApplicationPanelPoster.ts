@@ -1,3 +1,7 @@
+/**
+ * @file src/events/client/ApplicationPanelPoster.ts
+ * @description Handles the application panel poster event pipeline for client-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import Event from "../../base/classes/Event";
 import {
   ActionRowBuilder,
@@ -13,7 +17,11 @@ import { APPLICATION_BUTTON_IDS } from "../../interactions/modals/application";
 import logger from "../../utils/logger";
 
 export default class ApplicationPanelPoster extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes ApplicationPanelPoster with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.ClientReady,
       description: "Posts the enlistment application call-to-action with the modal trigger button.",
@@ -21,7 +29,11 @@ export default class ApplicationPanelPoster extends Event {
     });
   }
 
-  public async Execute() {
+    /**
+ * @description Executes the main routine for event handling.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute() {
     const cfg = (this.client as CustomClient).config;
     const channelId = cfg.applicationChannelId;
     if (!channelId) {
@@ -58,7 +70,7 @@ export default class ApplicationPanelPoster extends Event {
       .setTitle("Enlistment Applications")
       .setDescription(
         "Ready to join Task Force Adak? Click the button below to submit your enlistment details. " +
-          "Make sure your Bloxlink data is up-to-date so we can verify your Roblox identity.",
+          "Make sure your Roblox username is correct so staff can review your identity details.",
       )
       .setColor("#5865F2");
 

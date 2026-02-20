@@ -1,3 +1,7 @@
+/**
+ * @file src/events/client/InformationPoster.ts
+ * @description Handles the information poster event pipeline for client-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 // src/events/client/InformationPoster.ts
 import Event from "../../base/classes/Event";
 import {
@@ -20,7 +24,11 @@ import CustomClient from "../../base/classes/CustomClient";
 import logger from "../../utils/logger";
 
 export default class InformationPoster extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes InformationPoster with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.ClientReady,
       description: "Posts the informational overview panel to the configured information channel.",
@@ -28,7 +36,11 @@ export default class InformationPoster extends Event {
     });
   }
 
-  public async Execute() {
+    /**
+ * @description Executes the main routine for event handling.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute() {
     try {
       const client = this.client as CustomClient;
       const cfg = client.config;
@@ -123,6 +135,7 @@ export default class InformationPoster extends Event {
         { label: "Server Updates", value: "server", description: "Major game/server news." },
         { label: "Bunker Raids", value: "bunkerRaid", description: "Alerts for bunker raids." },
         { label: "Bunker Helper", value: "bunkerHelper", description: "Alerts for helping with getting a bunker going." },
+        { label: "Chef Announcements", value: "chef", description: "Updates related to our chef and food services." },
       ];
 
       const announcementSelect = new StringSelectMenuBuilder()
@@ -143,9 +156,14 @@ export default class InformationPoster extends Event {
         )
         .setLabel("ORBAT")
         .setDisabled(true);
+      const privateServerButton = new ButtonBuilder()
+        .setCustomId("info_private_server")
+        .setLabel("Private Server")
+        .setStyle(ButtonStyle.Secondary);
       const linkBtn = new ActionRowBuilder<ButtonBuilder>()
       .addComponents(BattalionTracker)
       .addComponents(ORBAT)
+      .addComponents(privateServerButton)
 
       const infoContainer = new ContainerBuilder()
         .addMediaGalleryComponents(headerGallery)

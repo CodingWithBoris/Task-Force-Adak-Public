@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/database/rolecommands/changeclass.ts
+ * @description Implements the changeclass command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 // src/commands/utilities/ChangeClass.ts
 import {
   ChatInputCommandInteraction,
@@ -14,10 +18,14 @@ import Category from "../../../base/enums/Category";
 // ← ADD this import so you can update the 'class' field in MongoDB
 import RosterEntryModel from "../../../base/schemas/RosterEntry";
 import logger from "../../../utils/logger";
-import { buildFeedbackPayload } from "../../../utils/feedback";
+import { buildMessagePayload } from "../../../utils/messages";
 
 export default class ChangeClass extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes ChangeClass with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "changeclass",
       description:
@@ -51,7 +59,12 @@ export default class ChangeClass extends Command {
     });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
     // 1) Ensure we’re in a guild
     if (!interaction.guild) {
       return interaction.reply({
@@ -140,7 +153,7 @@ export default class ChangeClass extends Command {
 
     // 9) Send confirmation feedback
     return interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Class Changed",
         body: `${targetMember.user.tag} is now set to **${chosenClassName}**.`,

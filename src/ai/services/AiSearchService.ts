@@ -1,3 +1,7 @@
+/**
+ * @file src/ai/services/AiSearchService.ts
+ * @description Implements ai search service AI service logic, coordinating retrieval, generation, scoring, and guardrails used by TF-A assistant features.
+ */
 // src/ai/services/AiSearchService.ts
 import AiDocumentModel from "../models/aiDocument.models";
 import AiEmbeddingService from "./AiEmbeddingService";
@@ -6,7 +10,12 @@ const VECTOR_LIMIT = 6;
 const KEYWORD_LIMIT = 4;
 
 export default class AiSearchService {
-  static async vectorSearch(query: string) {
+    /**
+ * @description Handles search for service orchestration.
+ * @param query - Input query required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+static async vectorSearch(query: string) {
     try {
       const embedding = await AiEmbeddingService.embed(query);
 
@@ -33,7 +42,12 @@ export default class AiSearchService {
     }
   }
 
-  static async keywordFallback(query: string) {
+    /**
+ * @description Handles fallback for service orchestration.
+ * @param query - Input query required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+static async keywordFallback(query: string) {
     try {
       return await AiDocumentModel.find(
         { $text: { $search: query } },

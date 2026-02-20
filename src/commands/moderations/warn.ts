@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/moderations/warn.ts
+ * @description Implements the warn command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   ApplicationCommandOptionType,
   ChatInputCommandInteraction,
@@ -27,7 +31,11 @@ import {
 } from "../../utils/moderationReasons";
 
 export default class Warn extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes Warn with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "warn",
       description: "Warn a user for a specific reason.",
@@ -47,6 +55,7 @@ export default class Warn extends Command {
           choices: [
             { name: "Server Rules", value: "server" },
             { name: "Event Rules", value: "event" },
+            { name: "Officer Duties", value: "officer" },
           ],
         },
         {
@@ -69,7 +78,12 @@ export default class Warn extends Command {
     });
   }
 
-  async Execute(interaction: ChatInputCommandInteraction): Promise<void> {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+async Execute(interaction: ChatInputCommandInteraction): Promise<void> {
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply({ content: "This command can only be used in a server.", ephemeral: true });
       return;
@@ -222,7 +236,12 @@ At: <t:${unixTimestamp}:F>`;
     });
   }
 
-  async AutoComplete(interaction: AutocompleteInteraction): Promise<void> {
+    /**
+ * @description Handles complete for command processing.
+ * @param interaction - Input interaction required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+async AutoComplete(interaction: AutocompleteInteraction): Promise<void> {
     const typeRaw = interaction.options.getString("type");
     const type = normalizeWarningType(typeRaw);
     await respondReasonAutocomplete(interaction, type);

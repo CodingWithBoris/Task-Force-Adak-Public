@@ -1,3 +1,7 @@
+/**
+ * @file src/base/schemas/InvestigationCase.ts
+ * @description Defines the investigation case Mongoose schema/model with persisted fields, defaults, and structure required by TF-A data workflows.
+ */
 import { Schema, model, Document } from "mongoose";
 
 export type InvestigationCaseType = "External" | "Foreign";

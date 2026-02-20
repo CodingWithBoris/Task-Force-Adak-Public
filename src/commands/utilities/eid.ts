@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/utilities/eid.ts
+ * @description Implements the eid command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   ApplicationCommandOptionType,
   AutocompleteInteraction,
@@ -26,7 +30,11 @@ const KIND_CHOICES = [
 ];
 
 export default class EidCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes EidCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "eid",
       description: "Generate fictional identification cards and licenses.",
@@ -175,7 +183,12 @@ export default class EidCommand extends Command {
     });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
     const profile = await getEidProfile(interaction.user.id);
     const kinds: RealEidKind[] = ["military", "civi", "hunter", "opfor"];
     const statusLines = kinds
@@ -194,7 +207,12 @@ export default class EidCommand extends Command {
     });
   }
 
-  public async AutoComplete(interaction: AutocompleteInteraction<CacheType>): Promise<void> {
+    /**
+ * @description Handles complete for command processing.
+ * @param interaction - Input interaction required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async AutoComplete(interaction: AutocompleteInteraction<CacheType>): Promise<void> {
     const focused = interaction.options.getFocused(true);
     if (focused.name !== "persona") {
       await interaction.respond([]);

@@ -1,3 +1,7 @@
+/**
+ * @file src/ai/services/AiIndexGuard.ts
+ * @description Implements ai index guard AI service logic, coordinating retrieval, generation, scoring, and guardrails used by TF-A assistant features.
+ */
 import mongoose from "mongoose";
 import logger from "../../utils/logger";
 
@@ -5,7 +9,11 @@ const REQUIRED_VECTOR_INDEX = "ai_documents_vector";
 const COLLECTION_NAME = "aidocuments";
 
 export default class AiIndexGuard {
-  static async assertVectorIndex(): Promise<void> {
+    /**
+ * @description Handles vector index for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+static async assertVectorIndex(): Promise<void> {
     const db = mongoose.connection.db;
 
     if (!db) {

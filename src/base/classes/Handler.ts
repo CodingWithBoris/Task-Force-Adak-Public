@@ -1,3 +1,7 @@
+/**
+ * @file src/base/classes/Handler.ts
+ * @description Defines the handler base class used to encapsulate reusable architecture behavior across TF-A commands and events.
+ */
 import { glob } from "glob";
 import IHandler from "../interfaces/IHandler";
 import path from "path";
@@ -9,15 +13,23 @@ import logger from "../../utils/logger";
 
 export default class Handler implements IHandler {
   client: CustomClient;
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes Handler with dependencies required for module execution.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     this.client = client;
   }
-  async LoadEvents() {
+    /**
+ * @description Loads events for module execution.
+ * @returns Resolves when the routine has finished.
+ */
+async LoadEvents() {
     const files = (await glob(`build/events/**/*.js`)).map((filePath) =>
       path.resolve(filePath)
     );
 
-    files.map(async (file: string) => {
+    await Promise.all(files.map(async (file: string) => {
       const event: Event = new (await import(file)).default(this.client);
 
       if (!event.name)
@@ -26,7 +38,12 @@ export default class Handler implements IHandler {
           logger.warn(`${file.split("/").pop()} does not have name.`)
         );
 
-      const execute = (...args: any) => event.Execute(...args);
+            /**
+ * @description Executes the main routine for module execution.
+ * @param args - Input args required to execute the routine.
+ * @returns Returns the computed result for this routine.
+ */
+const execute = (...args: any) => event.Execute(...args);
 
       // @ts-ignore
       if (event.once) this.client.once(event.name, execute);
@@ -34,14 +51,18 @@ export default class Handler implements IHandler {
       else this.client.on(event.name, execute);
 
       return delete require.cache[require.resolve(file)];
-    });
+    }));
   }
-  async LoadCommands() {
+    /**
+ * @description Loads commands for module execution.
+ * @returns Resolves when the routine has finished.
+ */
+async LoadCommands() {
     const files = (await glob(`build/commands/**/*.js`)).map((filePath) =>
       path.resolve(filePath)
     );
 
-    files.map(async (file: string) => {
+    await Promise.all(files.map(async (file: string) => {
       const command: Command | SubCommand = new (await import(file)).default(
         this.client
       );
@@ -58,6 +79,6 @@ export default class Handler implements IHandler {
       this.client.commands.set(command.name, command as Command);
 
       return delete require.cache[require.resolve(file)];
-    });
+    }));
   }
 }

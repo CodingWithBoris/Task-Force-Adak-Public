@@ -1,19 +1,30 @@
+/**
+ * @file src/interactions/buttons/eventButtons.ts
+ * @description Defines interaction handling for event buttons, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import { ButtonInteraction, GuildMember, MessageFlagsBitField } from "discord.js";
 import CustomClient from "../../base/classes/CustomClient";
-import { buildEventFormatPanel, buildEventRulesPanel } from "../components/events/eventPanels";
+import { buildEventRulesPanel } from "../components/events/eventPanels";
+import { getFormatKind } from "../components/events/eventPanelTemplates";
+import { startEventFormatWizard } from "../eventFormatWizard";
 import { getNcoAndAboveRoleIds } from "../../utils/roleHelpers";
 import logger from "../../utils/logger";
-import { buildFeedbackPayload } from "../../utils/feedback";
+import { buildMessagePayload } from "../../utils/messages";
 
 type EventPanelAction = "format" | "rules";
 
 export const EVENT_PANEL_PREFIX = "event_panel";
 
-const BUILDERS: Record<EventPanelAction, (channelKey: string) => ReturnType<typeof buildEventFormatPanel>> = {
-  format: buildEventFormatPanel,
+const BUILDERS: Record<Exclude<EventPanelAction, "format">, (channelKey: string) => ReturnType<typeof buildEventRulesPanel>> = {
   rules: buildEventRulesPanel,
 };
 
+/**
+ * @description Handles event panel button for interaction handling.
+ * @param client - Input client required to handle this routine.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function handleEventPanelButton(client: CustomClient, interaction: ButtonInteraction): Promise<void> {
   const [prefix, action, channelKey] = interaction.customId.split(":") as [string, EventPanelAction | undefined, string | undefined];
   if (prefix !== EVENT_PANEL_PREFIX || !action || !channelKey) {
@@ -25,7 +36,7 @@ export async function handleEventPanelButton(client: CustomClient, interaction: 
       const guild = interaction.guild;
       if (!guild) {
         await interaction.reply({
-          ...buildFeedbackPayload({
+          ...buildMessagePayload({
             tone: "error",
             title: "Guild Required",
             body: "This button can only be used inside the server.",
@@ -45,7 +56,7 @@ export async function handleEventPanelButton(client: CustomClient, interaction: 
 
       if (!hasRole) {
         await interaction.reply({
-          ...buildFeedbackPayload({
+          ...buildMessagePayload({
             tone: "error",
             title: "Permission Required",
             body: "Only NCOs or higher can open the posting format.",
@@ -56,10 +67,24 @@ export async function handleEventPanelButton(client: CustomClient, interaction: 
       }
     }
 
+    if (action === "format") {
+      const formatKind = getFormatKind(channelKey);
+      const wizard = startEventFormatWizard(interaction.user.id, client.config, formatKind, {
+        channelKey,
+        channelId: interaction.channelId ?? undefined,
+      });
+      await interaction.reply({
+        flags: MessageFlagsBitField.Flags.IsComponentsV2,
+        components: [wizard],
+        ephemeral: true,
+      });
+      return;
+    }
+
     const builder = BUILDERS[action];
     if (!builder) {
       await interaction.reply({
-        ...buildFeedbackPayload({
+        ...buildMessagePayload({
           tone: "error",
           title: "Panel Unavailable",
           body: "That panel has not been configured yet.",
@@ -80,7 +105,7 @@ export async function handleEventPanelButton(client: CustomClient, interaction: 
     logger.error("[EventPanelButton] Failed to handle button", err);
     if (!interaction.replied && !interaction.deferred) {
       await interaction.reply({
-        ...buildFeedbackPayload({
+        ...buildMessagePayload({
           tone: "error",
           title: "Panel Error",
           body: "Something went wrong while building that panel.",

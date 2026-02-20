@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/repostManager.ts
+ * @description Provides reusable repost manager utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -10,12 +14,18 @@ import logger from "./logger";
 
 const REPOST_DELAY_MS = 12 * 60 * 60 * 1000; // 12 hours
 const REMINDER_DELAYS_MS = [
-  10 * 60 * 1000,
+  60 * 60 * 1000,
 ];
-const REMINDER_REPEAT_MS = 10 * 60 * 1000;
+const REMINDER_REPEAT_MS = 60 * 60 * 1000;
 
 const timers = new Map<string, NodeJS.Timeout>();
 
+/**
+ * @description Builds repost row for shared utility behavior.
+ * @param id - Input id required to build the required output.
+ * @param label - Input label required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildRepostRow(id: string, label: string) {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
@@ -25,6 +35,11 @@ export function buildRepostRow(id: string, label: string) {
   );
 }
 
+/**
+ * @description Handles timer for shared utility behavior.
+ * @param jobId - Input job id required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function clearTimer(jobId: string) {
   const t = timers.get(jobId);
   if (t) {
@@ -33,6 +48,11 @@ function clearTimer(jobId: string) {
   }
 }
 
+/**
+ * @description Retrieves reminder delay ms for shared utility behavior.
+ * @param reminderIndex - Input reminder index required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getReminderDelayMs(reminderIndex: number | null | undefined) {
   if (
     typeof reminderIndex !== "number" ||
@@ -47,6 +67,12 @@ function getReminderDelayMs(reminderIndex: number | null | undefined) {
   return REMINDER_REPEAT_MS;
 }
 
+/**
+ * @description Handles next reminder for job for shared utility behavior.
+ * @param client - Input client required to run this routine.
+ * @param job - Input job required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function scheduleNextReminderForJob(
   client: CustomClient,
   job: IRepostJob
@@ -63,6 +89,12 @@ async function scheduleNextReminderForJob(
   await scheduleRepost(client, job.jobId);
 }
 
+/**
+ * @description Posts now for shared utility behavior.
+ * @param client - Input client required to post the operation result.
+ * @param jobId - Input job id required to post the operation result.
+ * @returns Resolves when the routine has finished.
+ */
 async function postNow(client: CustomClient, jobId: string) {
   const job = await RepostJobModel.findOne({ jobId });
   if (!job) return;
@@ -71,11 +103,19 @@ async function postNow(client: CustomClient, jobId: string) {
     const channel = await client.channels.fetch(job.channelId);
     if (!channel || !channel.isTextBased() || channel.isDMBased()) return;
 
-    await channel.send({
+    if (job.messageId && "messages" in channel) {
+      const existing = await channel.messages.fetch(job.messageId).catch(() => null);
+      if (existing) {
+        await existing.delete().catch(() => null);
+      }
+    }
+
+    const sent = await channel.send({
       content: job.content,
       components: [buildRepostRow(job.jobId, job.buttonLabel)],
     });
 
+    job.messageId = sent.id;
     await scheduleNextReminderForJob(client, job);
     logger.info(`[Repost] posted job=${jobId} to channel=${job.channelId}`);
   } catch (err) {
@@ -83,6 +123,12 @@ async function postNow(client: CustomClient, jobId: string) {
   }
 }
 
+/**
+ * @description Handles repost for shared utility behavior.
+ * @param client - Input client required to run this routine.
+ * @param jobId - Input job id required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function scheduleRepost(client: CustomClient, jobId: string): Promise<void> {
   clearTimer(jobId);
   const job = await RepostJobModel.findOne({ jobId });
@@ -106,6 +152,11 @@ export async function scheduleRepost(client: CustomClient, jobId: string): Promi
   timers.set(jobId, t);
 }
 
+/**
+ * @description Handles all reposts for shared utility behavior.
+ * @param client - Input client required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function scheduleAllReposts(client: CustomClient): Promise<void> {
   const jobs = await RepostJobModel.find({ nextPostAt: { $ne: null } }).exec();
   logger.info(`[Repost] scheduling all (${jobs.length}) pending jobs`);
@@ -114,6 +165,11 @@ export async function scheduleAllReposts(client: CustomClient): Promise<void> {
   }
 }
 
+/**
+ * @description Sets next post for shared utility behavior.
+ * @param jobId - Input job id required to apply state updates.
+ * @returns Resolves when the routine has finished.
+ */
 export async function setNextPost(jobId: string): Promise<Date> {
   const next = new Date(Date.now() + REPOST_DELAY_MS);
   await RepostJobModel.findOneAndUpdate(
@@ -124,6 +180,12 @@ export async function setNextPost(jobId: string): Promise<Date> {
   return next;
 }
 
+/**
+ * @description Handles next reminder for shared utility behavior.
+ * @param client - Input client required to run this routine.
+ * @param jobId - Input job id required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function scheduleNextReminder(
   client: CustomClient,
   jobId: string
@@ -133,6 +195,11 @@ export async function scheduleNextReminder(
   await scheduleNextReminderForJob(client, job);
 }
 
+/**
+ * @description Handles due reposts for shared utility behavior.
+ * @param client - Input client required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function pollDueReposts(client: CustomClient): Promise<void> {
   const now = new Date();
   const dueJobs = await RepostJobModel.find({
@@ -152,6 +219,12 @@ export async function pollDueReposts(client: CustomClient): Promise<void> {
   }
 }
 
+/**
+ * @description Starts repost watcher for shared utility behavior.
+ * @param client - Input client required to start the workflow.
+ * @param intervalMs - Input interval ms required to start the workflow.
+ * @returns Returns the computed result for this routine.
+ */
 export function startRepostWatcher(client: CustomClient, intervalMs = 60_000) {
   // Kick off an immediate poll, then interval.
   pollDueReposts(client).catch((err) =>

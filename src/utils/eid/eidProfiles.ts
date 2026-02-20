@@ -1,15 +1,29 @@
+/**
+ * @file src/utils/eid/eidProfiles.ts
+ * @description Provides reusable eid profiles utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import { CacheType, ChatInputCommandInteraction } from "discord.js";
 import EidProfileModel, { IEidPersonaData, IEidProfile, IEidProfileData } from "../../base/schemas/EidProfile";
 import logger from "../logger";
 import { EidRecordPayload, RealEidKind } from "./eidTypes";
-import { buildFeedbackPayload } from "../feedback";
+import { buildMessagePayload } from "../messages";
 
 type StoredEidInfo = NonNullable<IEidProfileData["lastEid"]>;
 
+/**
+ * @description Checks whether profile data meets expected conditions for shared utility behavior.
+ * @param data - Input data required to evaluate the current condition.
+ * @returns True when the check passes; otherwise false.
+ */
 function hasProfileData(data?: IEidProfileData | null): data is IEidProfileData {
   return !!(data && data.firstName && data.lastName && data.photoUrl);
 }
 
+/**
+ * @description Handles persona for shared utility behavior.
+ * @param value - Input value required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 export function normalizePersona(value: string): string {
   return value
     .trim()
@@ -18,10 +32,22 @@ export function normalizePersona(value: string): string {
     .toLowerCase();
 }
 
+/**
+ * @description Builds persona name for shared utility behavior.
+ * @param firstName - Input first name required to build the required output.
+ * @param lastName - Input last name required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildPersonaName(firstName: string, lastName: string): string {
   return `${firstName} ${lastName}`.trim();
 }
 
+/**
+ * @description Retrieves persona map for shared utility behavior.
+ * @param profile - Input profile required to retrieve the required data.
+ * @param kind - Input kind required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getPersonaMap(
   profile: IEidProfile,
   kind: RealEidKind
@@ -32,6 +58,12 @@ function getPersonaMap(
     | undefined;
 }
 
+/**
+ * @description Retrieves persona names for kind for shared utility behavior.
+ * @param profile - Input profile required to retrieve the required data.
+ * @param kind - Input kind required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getPersonaNamesForKind(profile: IEidProfile, kind: RealEidKind): string[] {
   const map = getPersonaMap(profile, kind);
   if (map instanceof Map) {
@@ -54,6 +86,13 @@ export function getPersonaNamesForKind(profile: IEidProfile, kind: RealEidKind):
   return [];
 }
 
+/**
+ * @description Retrieves persona data for kind for shared utility behavior.
+ * @param profile - Input profile required to retrieve the required data.
+ * @param kind - Input kind required to retrieve the required data.
+ * @param persona - Input persona required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getPersonaDataForKind(
   profile: IEidProfile,
   kind: RealEidKind,
@@ -92,6 +131,12 @@ export function getPersonaDataForKind(
   return null;
 }
 
+/**
+ * @description Retrieves profile data for kind for shared utility behavior.
+ * @param profile - Input profile required to retrieve the required data.
+ * @param kind - Input kind required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getProfileDataForKind(profile: IEidProfile, kind: RealEidKind): IEidProfileData | null {
   const names = getPersonaNamesForKind(profile, kind);
   if (names.length > 0) {
@@ -112,6 +157,13 @@ export function getProfileDataForKind(profile: IEidProfile, kind: RealEidKind): 
   return null;
 }
 
+/**
+ * @description Retrieves last eid for kind for shared utility behavior.
+ * @param profile - Input profile required to retrieve the required data.
+ * @param kind - Input kind required to retrieve the required data.
+ * @param persona - Input persona required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getLastEidForKind(
   profile: IEidProfile,
   kind: RealEidKind,
@@ -127,10 +179,22 @@ export function getLastEidForKind(
   return null;
 }
 
+/**
+ * @description Retrieves eid profile for shared utility behavior.
+ * @param userId - Input user id required to retrieve the required data.
+ * @returns Resolves when the routine has finished.
+ */
 export async function getEidProfile(userId: string): Promise<IEidProfile | null> {
   return EidProfileModel.findOne({ userId }).exec();
 }
 
+/**
+ * @description Handles eid persona for shared utility behavior.
+ * @param interaction - Input interaction required to run this routine.
+ * @param kind - Input kind required to run this routine.
+ * @param persona - Input persona required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
 export async function requireEidPersona(
   interaction: ChatInputCommandInteraction<CacheType>,
   kind: RealEidKind,
@@ -139,7 +203,7 @@ export async function requireEidPersona(
   const profile = await getEidProfile(interaction.user.id);
   if (!profile) {
     const message = "Set up your EID profile first with `/setup`.";
-    const payload = buildFeedbackPayload({
+    const payload = buildMessagePayload({
       tone: "warning",
       title: "Profile Required",
       body: message,
@@ -159,7 +223,7 @@ export async function requireEidPersona(
     const existing = getPersonaNamesForKind(profile, kind);
     const suffix = existing.length ? ` Available personas: ${existing.join(", ")}` : "";
     const message = `Set up your ${kind.toUpperCase()} EID profile first with \`/setup ${kind === "civi" ? "civilian" : kind}\`.${suffix}`;
-    const payload = buildFeedbackPayload({
+    const payload = buildMessagePayload({
       tone: "warning",
       title: "Profile Required",
       body: message,
@@ -175,6 +239,13 @@ export async function requireEidPersona(
   return { profile, data: profileData, personaKey, personaName: profileData.persona ?? personaName };
 }
 
+/**
+ * @description Handles eid record for shared utility behavior.
+ * @param userId - Input user id required to run this routine.
+ * @param data - Input data required to run this routine.
+ * @param personaKey - Input persona key required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 export async function saveEidRecord(
   userId: string,
   data: EidRecordPayload,

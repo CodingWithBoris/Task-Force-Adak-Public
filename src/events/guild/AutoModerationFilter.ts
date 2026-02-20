@@ -1,3 +1,7 @@
+/**
+ * @file src/events/guild/AutoModerationFilter.ts
+ * @description Handles the auto moderation filter event pipeline for guild-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import { Events, Message, TextChannel } from "discord.js";
 import Event from "../../base/classes/Event";
 import CustomClient from "../../base/classes/CustomClient";
@@ -8,15 +12,32 @@ import {
 } from "../../utils/moderationFilter";
 import { sendModLog } from "../../utils/modLog";
 
+/**
+ * @description Handles logic for event handling.
+ * @param text - Input text required to run this routine.
+ * @param max - Input max required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function truncate(text: string, max = 1500): string {
   if (text.length <= max) return text;
   return `${text.slice(0, max)}...`;
 }
 
+/**
+ * @description Formats hit summary for event handling.
+ * @param decision - Input decision required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatHitSummary(decision: ModerationDecision): string {
   const hitParts: string[] = [];
 
-  const formatHits = (label: string, hits: string[]) => {
+    /**
+ * @description Formats hits for event handling.
+ * @param label - Input label required to format outgoing content.
+ * @param hits - Input hits required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
+const formatHits = (label: string, hits: string[]) => {
     if (!hits.length) return "";
     const list = hits.slice(0, 3).join("|");
     const suffix = hits.length > 3 ? `+${hits.length - 3}` : "";
@@ -48,6 +69,13 @@ function formatHitSummary(decision: ModerationDecision): string {
   return hitParts.length ? hitParts.join(", ") : "None";
 }
 
+/**
+ * @description Sends temp notice for event handling.
+ * @param channel - Input channel required to send outgoing data.
+ * @param content - Input content required to send outgoing data.
+ * @param userId - Input user id required to send outgoing data.
+ * @returns Resolves when the routine has finished.
+ */
 async function sendTempNotice(channel: TextChannel, content: string, userId: string) {
   try {
     const notice = await channel.send({
@@ -60,6 +88,14 @@ async function sendTempNotice(channel: TextChannel, content: string, userId: str
   }
 }
 
+/**
+ * @description Builds auto mod log content for event handling.
+ * @param message - Input message required to build the required output.
+ * @param decision - Input decision required to build the required output.
+ * @param timeoutApplied - Input timeout applied required to build the required output.
+ * @param timeoutMinutes - Input timeout minutes required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildAutoModLogContent(
   message: Message,
   decision: ModerationDecision,
@@ -96,6 +132,12 @@ function buildAutoModLogContent(
   ].join("\n");
 }
 
+/**
+ * @description Builds mod queue content for event handling.
+ * @param message - Input message required to build the required output.
+ * @param decision - Input decision required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildModQueueContent(message: Message, decision: ModerationDecision): string {
   const redacted = decision.redacted ? truncate(decision.redacted) : "No content.";
   const hitSummary = formatHitSummary(decision);
@@ -118,7 +160,11 @@ function buildModQueueContent(message: Message, decision: ModerationDecision): s
 export default class AutoModerationFilter extends Event {
   private filter: ModerationFilterService;
 
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes AutoModerationFilter with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.MessageCreate,
       description: "Auto moderation filter for safety, spam, and compliance rules.",
@@ -127,7 +173,12 @@ export default class AutoModerationFilter extends Event {
     this.filter = new ModerationFilterService(client.config.moderationFilter);
   }
 
-  public async Execute(message: Message): Promise<void> {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param message - Input message required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async Execute(message: Message): Promise<void> {
     const client = this.client as CustomClient;
     const cfg = this.filter.getConfig();
 

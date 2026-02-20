@@ -1,3 +1,7 @@
+/**
+ * @file src/events/guild/MessageUpdateLog.ts
+ * @description Handles the message update log event pipeline for guild-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import {
   ContainerBuilder,
   Events,
@@ -11,13 +15,23 @@ import Event from "../../base/classes/Event";
 import CustomClient from "../../base/classes/CustomClient";
 import { sendModLog } from "../../utils/modLog";
 
+/**
+ * @description Handles logic for event handling.
+ * @param text - Input text required to run this routine.
+ * @param max - Input max required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function truncate(text: string, max = 1500): string {
   if (text.length <= max) return text;
   return `${text.slice(0, max)}...`;
 }
 
 export default class MessageUpdateLog extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes MessageUpdateLog with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.MessageUpdate,
       description: "Logs edited messages.",
@@ -25,7 +39,13 @@ export default class MessageUpdateLog extends Event {
     });
   }
 
-  public async Execute(oldMessage: Message, newMessage: Message) {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param oldMessage - Input old message required to execute the routine.
+ * @param newMessage - Input new message required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(oldMessage: Message, newMessage: Message) {
     const client = this.client as CustomClient;
     if (!newMessage.guild || !newMessage.channelId) return;
 

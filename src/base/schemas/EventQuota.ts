@@ -1,3 +1,7 @@
+/**
+ * @file src/base/schemas/EventQuota.ts
+ * @description Defines the event quota Mongoose schema/model with persisted fields, defaults, and structure required by TF-A data workflows.
+ */
 import { Schema, model, Document } from "mongoose";
 
 export interface IEventQuotaEntry extends Document {

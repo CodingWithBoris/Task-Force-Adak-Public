@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/database/promotions/promounlock.ts
+ * @description Implements the promounlock command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 // src/commands/promounlock.ts
 import {
   ChatInputCommandInteraction,
@@ -14,7 +18,11 @@ import RosterEntryModel from "../../../base/schemas/RosterEntry";
 import CaseService from "../../../base/services/CaseService";
 
 export default class PromoUnlockCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes PromoUnlockCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "promounlock",
       description: "Force-unlock a member's promotion immediately",
@@ -39,7 +47,12 @@ export default class PromoUnlockCommand extends Command {
     });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
     if (!interaction.guild) {
       return interaction.reply({
         content: "This command can only be used in a server.",

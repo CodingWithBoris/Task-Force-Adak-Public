@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/FormAutoGradeService.ts
+ * @description Provides the form auto grade service service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import cron from "node-cron";
 import {
   ContainerBuilder,
@@ -10,9 +14,15 @@ import FormExamResultModel from "../schemas/FormExamResult";
 import GoogleFormsService from "./GoogleFormsService";
 import AiExamGraderService from "../../ai/services/AiExamGraderService";
 import logger from "../../utils/logger";
+import AuditLog from "../../utils/AuditLog";
 
 const DEFAULT_CRON = "*/1 * * * *";
 
+/**
+ * @description Parses score cell for service orchestration.
+ * @param value - Input value required to parse incoming input.
+ * @returns Returns the computed result for this routine.
+ */
 function parseScoreCell(value: string): { score: number; max?: number } {
   const trimmed = value?.trim();
   if (!trimmed) return { score: 0 };
@@ -31,6 +41,12 @@ function parseScoreCell(value: string): { score: number; max?: number } {
   return { score: 0 };
 }
 
+/**
+ * @description Handles column index for service orchestration.
+ * @param headers - Input headers required to run this routine.
+ * @param column - Input column required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function findColumnIndex(
   headers: string[],
   column?: string | number,
@@ -46,6 +62,13 @@ function findColumnIndex(
   return null;
 }
 
+/**
+ * @description Builds response text for service orchestration.
+ * @param headers - Input headers required to build the required output.
+ * @param row - Input row required to build the required output.
+ * @param options - Input options required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildResponseText(
   headers: string[],
   row: string[],
@@ -66,12 +89,20 @@ function buildResponseText(
 export default class FormAutoGradeService {
   private formsService: GoogleFormsService;
 
-  constructor(private client: CustomClient) {
+    /**
+ * @description Initializes FormAutoGradeService with dependencies required for service orchestration.
+ * @param client - Input client required to run this routine.
+ */
+constructor(private client: CustomClient) {
     this.formsService = new GoogleFormsService(client);
     this.schedule();
   }
 
-  private schedule(): void {
+    /**
+ * @description Handles logic for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+private schedule(): void {
     const cronExpr = this.client.config.formsAutoGrade?.pollCron ?? DEFAULT_CRON;
     if (!cron.validate(cronExpr)) {
       logger.warn(`[FormAutoGrade] Invalid cron "${cronExpr}" - skipping scheduling.`);
@@ -82,7 +113,11 @@ export default class FormAutoGradeService {
     );
   }
 
-  public async pollAll(): Promise<void> {
+    /**
+ * @description Handles all for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async pollAll(): Promise<void> {
     const config = this.client.config.formsAutoGrade;
     if (!config?.forms?.length) return;
 
@@ -95,7 +130,12 @@ export default class FormAutoGradeService {
     }
   }
 
-  private async processForm(form: any): Promise<void> {
+    /**
+ * @description Processes form for service orchestration.
+ * @param form - Input form required to process incoming data.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async processForm(form: any): Promise<void> {
     const logChannelId = this.client.config.formsAutoGrade?.logChannelId;
     if (!logChannelId) return;
 
@@ -104,6 +144,7 @@ export default class FormAutoGradeService {
       logger.warn("[FormAutoGrade] Log channel missing or invalid.");
       return;
     }
+    const guildId = "guildId" in logChannel ? logChannel.guildId : undefined;
 
     const sheetId =
       form.responseSheetId ?? (await this.formsService.getLinkedSheetId(form.formId));
@@ -181,6 +222,11 @@ export default class FormAutoGradeService {
         aiMax,
         responseText,
         freeHeaders?.size ?? undefined,
+        {
+          userId: "system:auto-grade",
+          guildId,
+          examType: form.name ?? form.formId,
+        },
       );
 
       const totalScoreRaw = autoScore + aiResult.score;
@@ -209,6 +255,24 @@ export default class FormAutoGradeService {
         aiNotes: aiResult.notes,
         responses,
       });
+
+      await AuditLog.log(
+        "system:auto-grade",
+        "exam_graded",
+        {
+          formId: form.formId,
+          formName: form.name ?? form.formId,
+          respondentName,
+          aiScore: aiResult.score,
+          aiMaxScore: aiMax,
+          totalScore,
+          totalMax,
+          percent,
+          passed,
+        },
+        guildId,
+        logChannelId,
+      );
 
       const lines = [
         "# Form Auto-Grade",

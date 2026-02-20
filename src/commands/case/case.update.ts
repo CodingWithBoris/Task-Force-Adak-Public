@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/case/case.update.ts
+ * @description Implements the case update command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   CacheType,
   ChatInputCommandInteraction,
@@ -29,6 +33,11 @@ type UpdateField =
   | "owner_roblox_id"
   | "guild_id";
 
+/**
+ * @description Handles list for command processing.
+ * @param value - Input value required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function splitList(value: string): string[] {
   return value
     .split(/\r?\n|,/)
@@ -37,11 +46,20 @@ function splitList(value: string): string[] {
 }
 
 export default class CaseUpdateSubcommand extends SubCommand {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes CaseUpdateSubcommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, { name: "case.update" });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply({
         content: "This command can only be used in a server.",

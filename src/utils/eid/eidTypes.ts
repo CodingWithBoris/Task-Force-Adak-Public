@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/eid/eidTypes.ts
+ * @description Provides reusable eid types utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import { ApplicationCommandOptionChoiceData, ApplicationCommandOptionType, AttachmentBuilder } from "discord.js";
 import { IEidPersonaData, IEidProfileData } from "../../base/schemas/EidProfile";
 

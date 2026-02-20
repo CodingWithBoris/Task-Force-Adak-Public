@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/fillPromotionDates.ts
+ * @description Provides the fill promotion dates maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 // scripts/fillPromotionDates.ts
 import mongoose from "mongoose";
 import RosterEntryModel from "../base/schemas/RosterEntry";

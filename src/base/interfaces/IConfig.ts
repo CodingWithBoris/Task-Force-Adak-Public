@@ -1,3 +1,7 @@
+/**
+ * @file src/base/interfaces/IConfig.ts
+ * @description Declares the i config interface contract used to enforce consistent typing and module boundaries across TF-A code.
+ */
 export default interface IConfig {
   token: string;
   clientId: string;
@@ -8,6 +12,7 @@ export default interface IConfig {
   warningReasons: string[];
   warningReasonsServer?: string[];
   warningReasonsEvent?: string[];
+  warningReasonsOfficer?: string[];
   waitingRoom: string;
   offices: string[];
   Departments: {
@@ -89,6 +94,8 @@ export default interface IConfig {
   applicationChannelId?: string;
   applicationReviewChannelId?: string;
   eventRequestChannelId?: string;
+  loreTheaterChannelId?: string;
+  chefFoodChannelId?: string;
   ticketHelpers?: string;
   welcomeChannelId?: string;
   goodbyeChannelId?: string;
@@ -100,6 +107,7 @@ export default interface IConfig {
     server: string;
     bunkerRaid: string;
     bunkerHelper: string;
+    chef: string;
   };
   logChannelIds: string[];
   modLogChannelIds?: {
@@ -186,8 +194,6 @@ export default interface IConfig {
   logRoleIds?: string[];
   eventChannels?: Record<string, string>;
   autoReactChannels?: string[];
-  bloxlinkApiKey?: string;
-  bloxlinkGuildId?: string;
   eventQuota?: {
     reportChannelId: string;
     requiredPerWeek?: number;
@@ -198,6 +204,20 @@ export default interface IConfig {
     autoLogChannelIds?: string[];
   };
   aiChannels?: string[];
+  gifResponder?: {
+    enabled?: boolean;
+    channelId?: string;
+    randomGifs?: string[];
+    triggers?: Record<string, string | string[]>;
+    stickerTriggers?: Record<string, string | string[]>;
+  };
+  stickerCounters?: Array<{
+    channelId: string;
+    stickerId: string;
+    messageId?: string;
+    label?: string;
+    enabled?: boolean;
+  }>;
   RanksSeperator: string;
   CompanySeperator: string;
   TrainingSeperator: string;
@@ -252,6 +272,12 @@ export default interface IConfig {
     supportsAllDrives?: boolean;
   };
 
+  loreTheaterSystem?: {
+    docTemplateId?: string;
+    docFolderId?: string;
+    supportsAllDrives?: boolean;
+  };
+
   googleOAuth?: {
     clientFile?: string;
     refreshToken?: string;
@@ -276,4 +302,46 @@ export default interface IConfig {
 
   configEditorsRoleIds?: string[];
   configEditLogChannelId?: string;
+
+  events?: {
+    dateOrder?: "DMY" | "MDY";
+    formatOptions?: {
+      eventTypes?: string[];
+      genres?: string[];
+      strictness?: string[];
+      maps?: string[];
+    };
+    attendanceReminders?: {
+      enabled?: boolean;
+      leadMinutes?: number;
+      pollIntervalMs?: number;
+    };
+    googleCalendar?: {
+      enabled?: boolean;
+      defaultDurationMinutes?: number;
+    };
+    pingRoles?:
+      | Array<{
+          label: string;
+          roleId: string;
+        }>
+      | {
+          global?: Array<{
+            label: string;
+            roleId: string;
+          }>;
+          event?: Array<{
+            label: string;
+            roleId: string;
+          }>;
+          training?: Array<{
+            label: string;
+            roleId: string;
+          }>;
+          operation?: Array<{
+            label: string;
+            roleId: string;
+          }>;
+        };
+  };
 }

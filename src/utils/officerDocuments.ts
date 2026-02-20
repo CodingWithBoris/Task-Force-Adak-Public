@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/officerDocuments.ts
+ * @description Provides reusable officer documents utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import {
   ActionRowBuilder,
   ApplicationCommandOptionChoiceData,
@@ -71,10 +75,19 @@ export const OFFICER_DOC_SECTION_CHOICES: ApplicationCommandOptionChoiceData<str
     value: section.key,
   }));
 
+/**
+ * @description Retrieves officer doc section label for shared utility behavior.
+ * @param section - Input section required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getOfficerDocSectionLabel(section: OfficerDocumentSection): string {
   return SECTION_DEFINITIONS.find((entry) => entry.key === section)?.title ?? "Documents";
 }
 
+/**
+ * @description Builds officer documents home for shared utility behavior.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildOfficerDocumentsHome(): ContainerBuilder {
   const headerItem = new MediaGalleryItemBuilder()
     .setURL(OFFICER_DOC_HEADER_IMAGE_URL)
@@ -119,6 +132,14 @@ export function buildOfficerDocumentsHome(): ContainerBuilder {
   return container;
 }
 
+/**
+ * @description Formats document entry for shared utility behavior.
+ * @param title - Input title required to format outgoing content.
+ * @param link - Input link required to format outgoing content.
+ * @param dateLabel - Input date label required to format outgoing content.
+ * @param description - Input description required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 export function formatDocumentEntry(
   title: string,
   link: string,
@@ -132,6 +153,14 @@ export function formatDocumentEntry(
   return `## [${safeTitle}](${safeLink})\n**\`${dateLabel}\`**\n${safeDescription}`;
 }
 
+/**
+ * @description Builds officer documents section for shared utility behavior.
+ * @param section - Input section required to build the required output.
+ * @param entries - Input entries required to build the required output.
+ * @param page - Input page required to build the required output.
+ * @param totalPages - Input total pages required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildOfficerDocumentsSection(
   section: OfficerDocumentSection,
   entries: Array<{ title: string; link: string; description: string; createdAt: Date }>,

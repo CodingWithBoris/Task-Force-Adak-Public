@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/database/promotions/multi.verbal.ts
+ * @description Implements the multi verbal command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import { ChatInputCommandInteraction } from "discord.js";
 import SubCommand from "../../../base/classes/SubCommand";
 import CustomClient from "../../../base/classes/CustomClient";
@@ -8,6 +12,11 @@ import {
   normalizeWarningType,
 } from "../../../utils/moderationReasons";
 
+/**
+ * @description Handles user ids for command processing.
+ * @param raw - Input raw required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function extractUserIds(raw: string): string[] {
   const ids = new Set<string>();
   const mentionRegex = /<@!?(\d+)>/g;
@@ -23,11 +32,20 @@ function extractUserIds(raw: string): string[] {
 }
 
 export default class MultiVerbal extends SubCommand {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes MultiVerbal with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, { name: "multi.verbal" });
   }
 
-  async Execute(interaction: ChatInputCommandInteraction): Promise<void> {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+async Execute(interaction: ChatInputCommandInteraction): Promise<void> {
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply({
         content: "This command can only be used in a server.",

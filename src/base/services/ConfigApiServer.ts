@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/ConfigApiServer.ts
+ * @description Provides the config api server service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import http, { IncomingMessage, ServerResponse } from "http";
 import { URL } from "url";
 import fs from "fs";
@@ -16,13 +20,21 @@ export default class ConfigApiServer {
   private readonly apiKey: string;
   private readonly port: number;
 
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes ConfigApiServer with dependencies required for service orchestration.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     this.client = client;
     this.apiKey = process.env.CONFIG_API_KEY ?? "";
     this.port = Number(process.env.CONFIG_API_PORT ?? "4455");
   }
 
-  public start(): void {
+    /**
+ * @description Starts the workflow for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+public start(): void {
     if (!this.apiKey) {
       logger.warn("[ConfigAPI] CONFIG_API_KEY missing. API server not started.");
       return;
@@ -40,7 +52,13 @@ export default class ConfigApiServer {
     });
   }
 
-  private async handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    /**
+ * @description Handles request for service orchestration.
+ * @param req - Input req required to handle this routine.
+ * @param res - Input res required to handle this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
 
     if (!this.authorize(req)) {
@@ -127,7 +145,12 @@ export default class ConfigApiServer {
     this.send(res, 404, { error: "Not found" });
   }
 
-  private authorize(req: IncomingMessage): boolean {
+    /**
+ * @description Handles logic for service orchestration.
+ * @param req - Input req required to run this routine.
+ * @returns True when the check passes; otherwise false.
+ */
+private authorize(req: IncomingMessage): boolean {
     const headerKey = (req.headers["x-api-key"] as string | undefined) ?? "";
     const authHeader = (req.headers.authorization ?? "") as string;
     const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
@@ -135,13 +158,25 @@ export default class ConfigApiServer {
     return key === this.apiKey;
   }
 
-  private send(res: ServerResponse, status: number, payload: unknown): void {
+    /**
+ * @description Sends logic for service orchestration.
+ * @param res - Input res required to send outgoing data.
+ * @param status - Input status required to send outgoing data.
+ * @param payload - Input payload required to send outgoing data.
+ * @returns Completes after applying side effects for this routine.
+ */
+private send(res: ServerResponse, status: number, payload: unknown): void {
     res.statusCode = status;
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(payload));
   }
 
-  private readJsonBody(req: IncomingMessage): Promise<unknown> {
+    /**
+ * @description Handles json body for service orchestration.
+ * @param req - Input req required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+private readJsonBody(req: IncomingMessage): Promise<unknown> {
     return new Promise((resolve, reject) => {
       let data = "";
       req.on("data", (chunk) => {
@@ -159,7 +194,11 @@ export default class ConfigApiServer {
     });
   }
 
-  private readAllSections(): ConfigSectionPayload[] {
+    /**
+ * @description Handles all sections for service orchestration.
+ * @returns Returns the computed result for this routine.
+ */
+private readAllSections(): ConfigSectionPayload[] {
     const sections = this.listConfigFiles().map(({ name, filePath }) => {
       const json = fs.readFileSync(filePath, "utf-8");
       return { name, json };
@@ -167,14 +206,25 @@ export default class ConfigApiServer {
     return sections;
   }
 
-  private readSection(name: string): ConfigSectionPayload | null {
+    /**
+ * @description Handles section for service orchestration.
+ * @param name - Input name required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+private readSection(name: string): ConfigSectionPayload | null {
     const filePath = this.resolveConfigPath(name);
     if (!filePath) return null;
     const json = fs.readFileSync(filePath, "utf-8");
     return { name, json };
   }
 
-  private writeSection(name: string, data: unknown): void {
+    /**
+ * @description Handles section for service orchestration.
+ * @param name - Input name required to run this routine.
+ * @param data - Input data required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+private writeSection(name: string, data: unknown): void {
     const filePath = this.resolveConfigPath(name);
     if (!filePath) throw new Error("Unknown section");
     const json = JSON.stringify(data, null, 2);
@@ -182,7 +232,11 @@ export default class ConfigApiServer {
     logger.info(`[ConfigAPI] Updated ${name}`);
   }
 
-  private listConfigFiles(): Array<{ name: string; filePath: string }> {
+    /**
+ * @description Handles config files for service orchestration.
+ * @returns Returns the computed result for this routine.
+ */
+private listConfigFiles(): Array<{ name: string; filePath: string }> {
     const results: Array<{ name: string; filePath: string }> = [];
     const rootConfig = path.join(process.cwd(), "data", "config.json");
     if (fs.existsSync(rootConfig)) {
@@ -201,7 +255,12 @@ export default class ConfigApiServer {
     return results.sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  private resolveConfigPath(name: string): string | null {
+    /**
+ * @description Resolves config path for service orchestration.
+ * @param name - Input name required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
+private resolveConfigPath(name: string): string | null {
     if (name === "config") {
       const rootConfig = path.join(process.cwd(), "data", "config.json");
       return fs.existsSync(rootConfig) ? rootConfig : null;

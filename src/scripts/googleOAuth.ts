@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/googleOAuth.ts
+ * @description Provides the google o auth maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import fs from "fs";
 import path from "path";
 import readline from "readline";
@@ -9,10 +13,20 @@ const SCOPES = [
   "https://www.googleapis.com/auth/drive",
 ];
 
+/**
+ * @description Handles json for maintenance script execution.
+ * @param filePath - Input file path required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function readJson(filePath: string) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
 }
 
+/**
+ * @description Handles question for maintenance script execution.
+ * @param prompt - Input prompt required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
 function askQuestion(prompt: string): Promise<string> {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   return new Promise((resolve) =>
@@ -23,6 +37,10 @@ function askQuestion(prompt: string): Promise<string> {
   );
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const config = loadConfig();
   const clientFileArg = process.argv[2];

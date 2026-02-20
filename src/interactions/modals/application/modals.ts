@@ -1,8 +1,22 @@
+/**
+ * @file src/interactions/modals/application/modals.ts
+ * @description Defines interaction handling for modals, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import { ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 import { ApplicationKind, APPLICATION_MODAL_IDS, FIELD_IDS } from "./constants";
 import { buildTextRow } from "./helpers";
 
-function buildEnlistmentModal(): ModalBuilder {
+type EnlistmentModalOptions = {
+  includeTimezone?: boolean;
+};
+
+/**
+ * @description Builds enlistment modal for interaction handling.
+ * @param options - Input options required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
+function buildEnlistmentModal(options: EnlistmentModalOptions = {}): ModalBuilder {
+  const includeTimezone = options.includeTimezone !== false;
   const usernameInput = new TextInputBuilder()
     .setCustomId(FIELD_IDS.username)
     .setLabel("Roblox Username")
@@ -15,7 +29,7 @@ function buildEnlistmentModal(): ModalBuilder {
   const timezoneInput = new TextInputBuilder()
     .setCustomId(FIELD_IDS.timezone)
     .setLabel("Timezone")
-    .setPlaceholder("Example: EST / GMT+1")
+    .setPlaceholder("Example: EST / CET / GMT+1")
     .setStyle(TextInputStyle.Short)
     .setRequired(true);
 
@@ -39,18 +53,26 @@ function buildEnlistmentModal(): ModalBuilder {
     .setStyle(TextInputStyle.Paragraph)
     .setRequired(false);
 
-  return new ModalBuilder()
+  const rows = [
+    buildTextRow(usernameInput),
+    ...(includeTimezone ? [buildTextRow(timezoneInput)] : []),
+    buildTextRow(ageInput),
+    buildTextRow(starsInput),
+    buildTextRow(experienceInput),
+  ];
+
+  const modal = new ModalBuilder()
     .setCustomId(APPLICATION_MODAL_IDS.enlist)
     .setTitle("TF-A Enlistment Application")
-    .addComponents(
-      buildTextRow(usernameInput),
-      buildTextRow(timezoneInput),
-      buildTextRow(ageInput),
-      buildTextRow(starsInput),
-      buildTextRow(experienceInput),
-    );
+    .addComponents(...rows);
+
+  return modal;
 }
 
+/**
+ * @description Builds allied modal for interaction handling.
+ * @returns Returns the computed result for this routine.
+ */
 function buildAlliedModal(): ModalBuilder {
   const usernameInput = new TextInputBuilder()
     .setCustomId(FIELD_IDS.username)
@@ -90,6 +112,10 @@ function buildAlliedModal(): ModalBuilder {
     );
 }
 
+/**
+ * @description Builds guest modal for interaction handling.
+ * @returns Returns the computed result for this routine.
+ */
 function buildGuestModal(): ModalBuilder {
   const usernameInput = new TextInputBuilder()
     .setCustomId(FIELD_IDS.username)
@@ -111,13 +137,22 @@ function buildGuestModal(): ModalBuilder {
     .addComponents(buildTextRow(usernameInput), buildTextRow(reasonInput));
 }
 
-export function buildApplicationModal(kind: ApplicationKind): ModalBuilder {
+/**
+ * @description Builds application modal for interaction handling.
+ * @param kind - Input kind required to build the required output.
+ * @param options - Input options required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
+export function buildApplicationModal(
+  kind: ApplicationKind,
+  options?: EnlistmentModalOptions,
+): ModalBuilder {
   switch (kind) {
     case "allied":
       return buildAlliedModal();
     case "guest":
       return buildGuestModal();
     default:
-      return buildEnlistmentModal();
+      return buildEnlistmentModal(options);
   }
 }

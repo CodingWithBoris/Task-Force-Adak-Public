@@ -1,3 +1,7 @@
+/**
+ * @file src/events/guild/NicknameLog.ts
+ * @description Handles the nickname log event pipeline for guild-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import {
   AuditLogEvent,
   ContainerBuilder,
@@ -10,12 +14,21 @@ import Event from "../../base/classes/Event";
 import CustomClient from "../../base/classes/CustomClient";
 import { sendModLog } from "../../utils/modLog";
 
+/**
+ * @description Formats timestamp for event handling.
+ * @param ms - Input ms required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatTimestamp(ms: number): string {
   return `<t:${Math.floor(ms / 1000)}:F>`;
 }
 
 export default class NicknameLog extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes NicknameLog with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.GuildMemberUpdate,
       description: "Logs nickname changes.",
@@ -23,7 +36,13 @@ export default class NicknameLog extends Event {
     });
   }
 
-  public async Execute(oldMember: GuildMember, newMember: GuildMember) {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param oldMember - Input old member required to execute the routine.
+ * @param newMember - Input new member required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(oldMember: GuildMember, newMember: GuildMember) {
     if (oldMember.nickname === newMember.nickname) {
       return;
     }

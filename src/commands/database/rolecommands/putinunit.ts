@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/database/rolecommands/putinunit.ts
+ * @description Implements the putinunit command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 // src/commands/database/rolecommands/putinunit.ts
 import {
   ApplicationCommandOptionType,
@@ -18,10 +22,14 @@ import {
   resolvePlatoonInfo,
 } from "../../../utils/unitConfig";
 import logger from "../../../utils/logger";
-import { buildFeedbackPayload } from "../../../utils/feedback";
+import { buildMessagePayload } from "../../../utils/messages";
 
 export default class PutInUnitCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes PutInUnitCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "putinunit",
       description: "Move a member into a company platoon",
@@ -54,7 +62,12 @@ export default class PutInUnitCommand extends Command {
     });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
     if (!interaction.guild) {
       return interaction.reply({
         content: "This command only works in a server.",
@@ -118,7 +131,7 @@ export default class PutInUnitCommand extends Command {
     await entry.save();
 
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Platoon Updated",
         body: `${target.user.tag} moved to **${companyInfo.label}** - **${platoonInfo.name}**.`,
@@ -126,7 +139,12 @@ export default class PutInUnitCommand extends Command {
     );
   }
 
-  public async AutoComplete(interaction: AutocompleteInteraction) {
+    /**
+ * @description Handles complete for command processing.
+ * @param interaction - Input interaction required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async AutoComplete(interaction: AutocompleteInteraction) {
     const focused = interaction.options.getFocused(true);
     if (focused.name !== "platoon") {
       return;

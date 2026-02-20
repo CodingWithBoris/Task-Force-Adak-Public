@@ -1,10 +1,18 @@
+/**
+ * @file src/commands/rge/rge.ts
+ * @description Implements the rge command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import { ApplicationCommandOptionType, PermissionFlagsBits } from "discord.js";
 import Command from "../../base/classes/Command";
 import CustomClient from "../../base/classes/CustomClient";
 import Category from "../../base/enums/Category";
 
 export default class RgeCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes RgeCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "rge",
       description: "Request RGE map builds and track status.",

@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/database/promotions/multi.ts
+ * @description Implements the multi command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   ChatInputCommandInteraction,
   CacheType,
@@ -9,7 +13,11 @@ import CustomClient from "../../../base/classes/CustomClient";
 import Category from "../../../base/enums/Category";
 
 export default class MultiCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes MultiCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "multi",
       description: "Batch-promote or batch-demote multiple members",
@@ -70,6 +78,7 @@ export default class MultiCommand extends Command {
               choices: [
                 { name: "Server Rules", value: "server" },
                 { name: "Event Rules", value: "event" },
+                { name: "Officer Duties", value: "officer" },
               ],
             },
             {
@@ -122,7 +131,12 @@ export default class MultiCommand extends Command {
     });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
     const sub = interaction.options.getSubcommand();
     // dispatch to your SubCommand classes, assumed registered under client.subCommands
     const handler = (this.client as CustomClient).subCommands.get(
@@ -138,7 +152,12 @@ export default class MultiCommand extends Command {
     return handler.Execute(interaction);
   }
 
-  public async AutoComplete(interaction: import("discord.js").AutocompleteInteraction) {
+    /**
+ * @description Handles complete for command processing.
+ * @param interaction - Input interaction required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async AutoComplete(interaction: import("discord.js").AutocompleteInteraction) {
     const sub = interaction.options.getSubcommand(false);
     if (sub !== "verbal") {
       await interaction.respond([]);

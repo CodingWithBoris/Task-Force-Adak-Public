@@ -1,3 +1,7 @@
+/**
+ * @file src/events/guild/AutoEventQuotaCreate.ts
+ * @description Handles the auto event quota create event pipeline for guild-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import { Events, Message } from "discord.js";
 import Event from "../../base/classes/Event";
 import CustomClient from "../../base/classes/CustomClient";
@@ -5,6 +9,11 @@ import logger from "../../utils/logger";
 import { sendModLog } from "../../utils/modLog";
 import { upsertEventQuotaFromLog } from "../../utils/eventQuotaAuto";
 
+/**
+ * @description Retrieves auto log channel ids for event handling.
+ * @param client - Input client required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getAutoLogChannelIds(client: CustomClient): string[] {
   const config = client.config;
   const fromConfig = config.eventQuota?.autoLogChannelIds;
@@ -12,6 +21,14 @@ function getAutoLogChannelIds(client: CustomClient): string[] {
   return config.logChannelIds ?? [];
 }
 
+/**
+ * @description Builds log content for event handling.
+ * @param source - Input source required to build the required output.
+ * @param message - Input message required to build the required output.
+ * @param hostId - Input host id required to build the required output.
+ * @param coHostId - Input co host id required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildLogContent(
   source: string,
   message: Message,
@@ -30,7 +47,11 @@ function buildLogContent(
 }
 
 export default class AutoEventQuotaCreate extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes AutoEventQuotaCreate with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.MessageCreate,
       description: "Auto-records event quota based on log messages.",
@@ -38,7 +59,12 @@ export default class AutoEventQuotaCreate extends Event {
     });
   }
 
-  public async Execute(message: Message): Promise<void> {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param message - Input message required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async Execute(message: Message): Promise<void> {
     const client = this.client as CustomClient;
     if (!message.guild) return;
 

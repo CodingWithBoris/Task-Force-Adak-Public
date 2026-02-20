@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/rgeRequests.ts
+ * @description Provides reusable rge requests utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -33,6 +37,12 @@ const TITLE_SUFFIX: Record<RgeRequestStatus, string> = {
   dropped: " (Dropped)",
 };
 
+/**
+ * @description Formats block for shared utility behavior.
+ * @param label - Input label required to format outgoing content.
+ * @param value - Input value required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatBlock(label: string, value?: string): string {
   if (!value) return `**${label}:** None provided`;
   const quoted = value
@@ -42,6 +52,12 @@ function formatBlock(label: string, value?: string): string {
   return `**${label}:**\n${quoted}`;
 }
 
+/**
+ * @description Builds rge request container for shared utility behavior.
+ * @param request - Input request required to build the required output.
+ * @param config - Input config required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildRgeRequestContainer(request: IRgeRequest, config: IConfig): ContainerBuilder {
   const statusLabel = STATUS_LABELS[request.status];
   const titleSuffix = TITLE_SUFFIX[request.status];
@@ -74,6 +90,12 @@ export function buildRgeRequestContainer(request: IRgeRequest, config: IConfig):
   return new ContainerBuilder().addTextDisplayComponents(body);
 }
 
+/**
+ * @description Builds rge request action row for shared utility behavior.
+ * @param status - Input status required to build the required output.
+ * @param requestId - Input request id required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildRgeRequestActionRow(
   status: RgeRequestStatus,
   requestId: string
@@ -109,18 +131,38 @@ export function buildRgeRequestActionRow(
   return null;
 }
 
+/**
+ * @description Retrieves rge request channel id for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getRgeRequestChannelId(config: IConfig): string | null {
   return config.rgeRequests?.requestChannelId ?? null;
 }
 
+/**
+ * @description Retrieves rge forum channel id for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getRgeForumChannelId(config: IConfig): string | null {
   return config.rgeRequests?.forumChannelId ?? null;
 }
 
+/**
+ * @description Retrieves rge forum tag ids for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getRgeForumTagIds(config: IConfig): Record<string, string> {
   return config.rgeRequests?.forumTagIds ?? {};
 }
 
+/**
+ * @description Retrieves rge decision role ids for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getRgeDecisionRoleIds(config: IConfig): string[] {
   const ids = new Set<string>();
   const rankConfig = resolveDepartmentRankConfig(config, "Department of Real-time Game Editor");
@@ -133,6 +175,11 @@ export function getRgeDecisionRoleIds(config: IConfig): string[] {
   return [...ids];
 }
 
+/**
+ * @description Retrieves rge member role ids for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getRgeMemberRoleIds(config: IConfig): string[] {
   const ids = new Set<string>();
   const department = resolveDepartmentInfo(config, "Department of Real-time Game Editor");
@@ -152,6 +199,11 @@ export function getRgeMemberRoleIds(config: IConfig): string[] {
   return [...ids];
 }
 
+/**
+ * @description Retrieves rge request role ids for shared utility behavior.
+ * @param config - Input config required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getRgeRequestRoleIds(config: IConfig): string[] {
   const ids = new Set<string>();
   const training = resolveDepartmentInfo(config, "Department of Training");
@@ -173,6 +225,11 @@ export function getRgeRequestRoleIds(config: IConfig): string[] {
   return [...ids];
 }
 
+/**
+ * @description Checks whether rge decision action meets expected conditions for shared utility behavior.
+ * @param action - Input action required to evaluate the current condition.
+ * @returns True when the check passes; otherwise false.
+ */
 export function isRgeDecisionAction(action: string): action is RequestAction {
   return ["accept", "hold", "deny", "complete", "drop"].includes(action);
 }

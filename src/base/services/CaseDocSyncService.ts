@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/CaseDocSyncService.ts
+ * @description Provides the case doc sync service service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import cron from "node-cron";
 import crypto from "crypto";
 import {
@@ -16,16 +20,32 @@ import { buildDocDiff } from "../../utils/docDiff";
 
 const DEFAULT_CRON = "0 12 * * 0";
 
+/**
+ * @description Handles text for service orchestration.
+ * @param text - Input text required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function hashText(text: string): string {
   return crypto.createHash("sha256").update(text).digest("hex");
 }
 
+/**
+ * @description Handles change for service orchestration.
+ * @param oldLen - Input old len required to run this routine.
+ * @param newLen - Input new len required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function summarizeChange(oldLen: number | undefined, newLen: number): string {
   if (typeof oldLen !== "number") return "Document updated.";
   if (oldLen === newLen) return "Document updated (content length unchanged).";
   return `Content length changed from ${oldLen} to ${newLen}.`;
 }
 
+/**
+ * @description Resolves editor label for service orchestration.
+ * @param email - Input email required to resolve runtime values.
+ * @returns Resolves when the routine has finished.
+ */
 async function resolveEditorLabel(email?: string): Promise<string> {
   if (!email) return "Unknown Discord ID";
   const profile = await InvestigatorProfileModel.findOne({ emails: email }).lean();
@@ -36,12 +56,20 @@ async function resolveEditorLabel(email?: string): Promise<string> {
 export default class CaseDocSyncService {
   private docsService: GoogleDocsService;
 
-  constructor(private client: CustomClient) {
+    /**
+ * @description Initializes CaseDocSyncService with dependencies required for service orchestration.
+ * @param client - Input client required to run this routine.
+ */
+constructor(private client: CustomClient) {
     this.docsService = new GoogleDocsService(client);
     this.schedule();
   }
 
-  private schedule(): void {
+    /**
+ * @description Handles logic for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+private schedule(): void {
     const cronExpr = this.client.config.caseSystem?.weeklySyncCron ?? DEFAULT_CRON;
     if (!cron.validate(cronExpr)) {
       logger.warn(`[CaseDocSync] Invalid cron expression "${cronExpr}" - skipping scheduling.`);
@@ -52,7 +80,11 @@ export default class CaseDocSyncService {
     );
   }
 
-  private async syncAll(): Promise<void> {
+    /**
+ * @description Synchronizes all for service orchestration.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async syncAll(): Promise<void> {
     const logChannelId = getCaseLogChannelId(this.client.config);
     if (!logChannelId) {
       logger.warn("[CaseDocSync] Log channel not configured.");

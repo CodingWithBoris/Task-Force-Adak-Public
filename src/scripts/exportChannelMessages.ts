@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/exportChannelMessages.ts
+ * @description Provides the export channel messages maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import { Client, GatewayIntentBits, Message } from "discord.js";
 import fs from "fs";
 import path from "path";
@@ -10,6 +14,11 @@ const OUTPUT_FILENAME = "output.txt";
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Formats message for maintenance script execution.
+ * @param message - Input message required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatMessage(message: Message): string {
   const timestamp = new Date(message.createdTimestamp).toISOString();
   const author = `${message.author.tag} (${message.author.id})`;
@@ -34,6 +43,11 @@ function formatMessage(message: Message): string {
   return lines.join("\n");
 }
 
+/**
+ * @description Fetches all messages for maintenance script execution.
+ * @param channel - Input channel required to fetch required data.
+ * @returns Resolves when the routine has finished.
+ */
 async function fetchAllMessages(channel: any): Promise<Message[]> {
   const all: Message[] = [];
   let lastId: string | undefined;
@@ -52,6 +66,10 @@ async function fetchAllMessages(channel: any): Promise<Message[]> {
   return all.sort((a, b) => a.createdTimestamp - b.createdTimestamp);
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const token =
     process.env.TOKEN ||

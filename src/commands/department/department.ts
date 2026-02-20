@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/department/department.ts
+ * @description Implements the department command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   ApplicationCommandOptionType,
   AutocompleteInteraction,
@@ -13,7 +17,11 @@ import {
 } from "../../utils/departmentConfig";
 
 export default class DepartmentCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes DepartmentCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "department",
       description: "Manage department memberships and ranks.",
@@ -114,7 +122,12 @@ export default class DepartmentCommand extends Command {
     });
   }
 
-  public async AutoComplete(interaction: AutocompleteInteraction): Promise<void> {
+    /**
+ * @description Handles complete for command processing.
+ * @param interaction - Input interaction required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async AutoComplete(interaction: AutocompleteInteraction): Promise<void> {
     const focused = interaction.options.getFocused(true);
     if (focused.name !== "sub_department") {
       return;

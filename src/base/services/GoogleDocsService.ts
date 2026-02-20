@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/GoogleDocsService.ts
+ * @description Provides the google docs service service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import { google, docs_v1, drive_v3 } from "googleapis";
 import fs from "fs";
 import path from "path";
@@ -13,13 +17,21 @@ export default class GoogleDocsService {
   private docsApi: docs_v1.Docs;
   private driveApi: drive_v3.Drive;
 
-  constructor(private client: CustomClient) {
+    /**
+ * @description Initializes GoogleDocsService with dependencies required for service orchestration.
+ * @param client - Input client required to run this routine.
+ */
+constructor(private client: CustomClient) {
     const auth = this.buildAuthClient();
     this.docsApi = google.docs({ version: "v1", auth });
     this.driveApi = google.drive({ version: "v3", auth });
   }
 
-  private buildAuthClient() {
+    /**
+ * @description Builds auth client for service orchestration.
+ * @returns Returns the computed result for this routine.
+ */
+private buildAuthClient() {
     const oauth = this.client.config.googleOAuth;
     if (oauth?.clientFile && oauth?.refreshToken) {
       const oauthPath = path.join(process.cwd(), "data", oauth.clientFile);
@@ -51,7 +63,14 @@ export default class GoogleDocsService {
     });
   }
 
-  public async createCaseDocument(
+    /**
+ * @description Creates case document for service orchestration.
+ * @param title - Input title required to create the required output.
+ * @param folderId - Input folder id required to create the required output.
+ * @param templateOverride - Input template override required to create the required output.
+ * @returns Resolves when the routine has finished.
+ */
+public async createCaseDocument(
     title: string,
     folderId?: string | null,
     templateOverride?: string | null,
@@ -59,6 +78,93 @@ export default class GoogleDocsService {
     const templateId = templateOverride ?? this.client.config.caseSystem?.docTemplateId;
     const targetFolderId = folderId ?? this.client.config.caseSystem?.docFolderId;
     const supportsAllDrives = Boolean(this.client.config.caseSystem?.supportsAllDrives);
+    return this.createDocumentWithTemplate(title, templateId, targetFolderId, supportsAllDrives);
+  }
+
+    /**
+ * @description Creates lore theater document for service orchestration.
+ * @param title - Input title required to create the required output.
+ * @param folderId - Input folder id required to create the required output.
+ * @param templateOverride - Input template override required to create the required output.
+ * @returns Resolves when the routine has finished.
+ */
+public async createLoreTheaterDocument(
+    title: string,
+    folderId?: string | null,
+    templateOverride?: string | null,
+  ): Promise<DocCreateResult> {
+    const config = this.client.config.loreTheaterSystem;
+    const templateId = templateOverride ?? config?.docTemplateId;
+    const targetFolderId = folderId ?? config?.docFolderId;
+    const supportsAllDrives = Boolean(
+      config?.supportsAllDrives ?? this.client.config.caseSystem?.supportsAllDrives,
+    );
+    return this.createDocumentWithTemplate(title, templateId, targetFolderId, supportsAllDrives);
+  }
+
+    /**
+ * @description Handles drive query value for service orchestration.
+ * @param value - Input value required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+private escapeDriveQueryValue(value: string): string {
+    return value.replace(/'/g, "\\'");
+  }
+
+    /**
+ * @description Ensures child folder for service orchestration.
+ * @param parentId - Input parent id required to enforce required conditions.
+ * @param name - Input name required to enforce required conditions.
+ * @param supportsAllDrives - Input supports all drives required to enforce required conditions.
+ * @returns Resolves when the routine has finished.
+ */
+public async ensureChildFolder(
+    parentId: string,
+    name: string,
+    supportsAllDrives = false,
+  ): Promise<string> {
+    const escapedName = this.escapeDriveQueryValue(name);
+    const list = await this.driveApi.files.list({
+      q: `'${parentId}' in parents and mimeType='application/vnd.google-apps.folder' and name='${escapedName}' and trashed=false`,
+      fields: "files(id,name)",
+      supportsAllDrives,
+      includeItemsFromAllDrives: supportsAllDrives,
+    });
+
+    const existing = list.data.files?.[0]?.id;
+    if (existing) return existing;
+
+    const created = await this.driveApi.files.create({
+      supportsAllDrives,
+      requestBody: {
+        name,
+        mimeType: "application/vnd.google-apps.folder",
+        parents: [parentId],
+      },
+      fields: "id",
+    });
+
+    const folderId = created.data.id;
+    if (!folderId) {
+      throw new Error("Google Drive folder creation failed");
+    }
+    return folderId;
+  }
+
+    /**
+ * @description Creates document with template for service orchestration.
+ * @param title - Input title required to create the required output.
+ * @param templateId - Input template id required to create the required output.
+ * @param targetFolderId - Input target folder id required to create the required output.
+ * @param supportsAllDrives - Input supports all drives required to create the required output.
+ * @returns Resolves when the routine has finished.
+ */
+private async createDocumentWithTemplate(
+    title: string,
+    templateId?: string | null,
+    targetFolderId?: string | null,
+    supportsAllDrives = false,
+  ): Promise<DocCreateResult> {
     if (templateId) {
       const requestBody: drive_v3.Schema$File = { name: title };
       if (targetFolderId) {
@@ -115,7 +221,13 @@ export default class GoogleDocsService {
     };
   }
 
-  public async addEditors(documentId: string, emails: string[]): Promise<void> {
+    /**
+ * @description Adds editors for service orchestration.
+ * @param documentId - Input document id required to add new entries.
+ * @param emails - Input emails required to add new entries.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async addEditors(documentId: string, emails: string[]): Promise<void> {
     const supportsAllDrives = Boolean(this.client.config.caseSystem?.supportsAllDrives);
     const unique = [...new Set(emails.filter(Boolean))];
     if (!unique.length) return;
@@ -138,7 +250,13 @@ export default class GoogleDocsService {
     }
   }
 
-  public async replacePlaceholders(
+    /**
+ * @description Handles placeholders for service orchestration.
+ * @param documentId - Input document id required to run this routine.
+ * @param replacements - Input replacements required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async replacePlaceholders(
     documentId: string,
     replacements: Record<string, string>,
   ): Promise<void> {
@@ -163,7 +281,14 @@ export default class GoogleDocsService {
     });
   }
 
-  private findMarkerIndex(
+    /**
+ * @description Handles marker index for service orchestration.
+ * @param doc - Input doc required to run this routine.
+ * @param marker - Input marker required to run this routine.
+ * @param minIndex - Input min index required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+private findMarkerIndex(
     doc: docs_v1.Schema$Document,
     marker: string,
     minIndex = -1,
@@ -214,7 +339,15 @@ export default class GoogleDocsService {
     return null;
   }
 
-  public async replaceBetweenMarkers(
+    /**
+ * @description Handles between markers for service orchestration.
+ * @param documentId - Input document id required to run this routine.
+ * @param startMarker - Input start marker required to run this routine.
+ * @param endMarker - Input end marker required to run this routine.
+ * @param lines - Input lines required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async replaceBetweenMarkers(
     documentId: string,
     startMarker: string,
     endMarker: string,
@@ -274,7 +407,12 @@ export default class GoogleDocsService {
     });
   }
 
-  public async fetchDocumentText(documentId: string): Promise<string> {
+    /**
+ * @description Fetches document text for service orchestration.
+ * @param documentId - Input document id required to fetch required data.
+ * @returns Resolves when the routine has finished.
+ */
+public async fetchDocumentText(documentId: string): Promise<string> {
     const doc = await this.docsApi.documents.get({ documentId });
     const content = doc.data.body?.content ?? [];
     const parts: string[] = [];
@@ -291,7 +429,12 @@ export default class GoogleDocsService {
     return parts.join("");
   }
 
-  public async getLastEditor(documentId: string): Promise<{
+    /**
+ * @description Retrieves last editor for service orchestration.
+ * @param documentId - Input document id required to retrieve the required data.
+ * @returns Resolves when the routine has finished.
+ */
+public async getLastEditor(documentId: string): Promise<{
     email?: string;
     modifiedTime?: string;
   }> {

@@ -1,3 +1,7 @@
+/**
+ * @file src/base/schemas/CaseRecord.ts
+ * @description Defines the case record Mongoose schema/model with persisted fields, defaults, and structure required by TF-A data workflows.
+ */
 // src/base/schemas/CaseRecord.ts
 import { Schema, model, Document } from "mongoose";
 

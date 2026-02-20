@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/eid/eidLayouts.ts
+ * @description Provides reusable eid layouts utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import path from "path";
 import { RealEidKind } from "./eidTypes";
 

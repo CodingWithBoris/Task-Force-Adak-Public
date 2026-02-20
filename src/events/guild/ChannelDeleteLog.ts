@@ -1,3 +1,7 @@
+/**
+ * @file src/events/guild/ChannelDeleteLog.ts
+ * @description Handles the channel delete log event pipeline for guild-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import {
   AuditLogEvent,
   ChannelType,
@@ -11,10 +15,20 @@ import Event from "../../base/classes/Event";
 import CustomClient from "../../base/classes/CustomClient";
 import { sendModLog } from "../../utils/modLog";
 
+/**
+ * @description Handles type label for event handling.
+ * @param type - Input type required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function channelTypeLabel(type: ChannelType): string {
   return ChannelType[type] ?? String(type);
 }
 
+/**
+ * @description Retrieves channel details for event handling.
+ * @param channel - Input channel required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getChannelDetails(channel: GuildBasedChannel): string[] {
   const details: string[] = [];
 
@@ -38,7 +52,11 @@ function getChannelDetails(channel: GuildBasedChannel): string[] {
 }
 
 export default class ChannelDeleteLog extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes ChannelDeleteLog with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.ChannelDelete,
       description: "Logs channel deletions.",
@@ -46,7 +64,12 @@ export default class ChannelDeleteLog extends Event {
     });
   }
 
-  public async Execute(channel: GuildBasedChannel) {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param channel - Input channel required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(channel: GuildBasedChannel) {
     const client = this.client as CustomClient;
     if (!channel.guild) return;
 

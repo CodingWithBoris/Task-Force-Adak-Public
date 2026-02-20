@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/stt/types.ts
+ * @description Provides the types service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 export interface SpeechToTextRequest {
   /** Raw PCM buffer (signed 16-bit, little endian, 48kHz) */
   pcm: Buffer;

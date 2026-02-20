@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/prefixChannels.ts
+ * @description Provides the prefix channels maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import {
   ChannelType,
   Client,
@@ -19,6 +23,10 @@ type ArgMap = Record<string, string | boolean | undefined>;
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Parses args for maintenance script execution.
+ * @returns Returns the computed result for this routine.
+ */
 function parseArgs(): ArgMap {
   const args: ArgMap = {};
   const parts = process.argv.slice(2);
@@ -37,6 +45,11 @@ function parseArgs(): ArgMap {
   return args;
 }
 
+/**
+ * @description Checks whether target channel meets expected conditions for maintenance script execution.
+ * @param channel - Input channel required to evaluate the current condition.
+ * @returns True when the check passes; otherwise false.
+ */
 function isTargetChannel(channel: NonThreadGuildBasedChannel): boolean {
   return (
     TEXT_TYPES.includes(channel.type) ||
@@ -45,10 +58,20 @@ function isTargetChannel(channel: NonThreadGuildBasedChannel): boolean {
   );
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @param ms - Input ms required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * @description Handles for ready for maintenance script execution.
+ * @param client - Input client required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function waitForReady(client: Client): Promise<void> {
   if (client.isReady()) return;
   await new Promise<void>((resolve) => {
@@ -56,6 +79,10 @@ async function waitForReady(client: Client): Promise<void> {
   });
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const args = parseArgs();
   const prefix = typeof args.prefix === "string" ? args.prefix : DEFAULT_PREFIX;

@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/log/log.meet.ts
+ * @description Implements the log meet command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 // src/commands/log/log.meeting.ts
 import {
   ChatInputCommandInteraction,
@@ -10,11 +14,20 @@ import { getAllowedLogRoleIds } from "./log";
 import StatisticsService from "../../base/services/StatisticsService";
 
 export default class LogMeeting extends SubCommand {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes LogMeeting with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, { name: "log.meeting" });
   }
 
-  async Execute(interaction: ChatInputCommandInteraction) {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+async Execute(interaction: ChatInputCommandInteraction) {
     if (!interaction.guild) {
       return interaction.reply({
         content: "This command must be used in a server.",

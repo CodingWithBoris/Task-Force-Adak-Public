@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/modals/ticketCloseReasonModal.ts
+ * @description Defines interaction handling for ticket close reason modal, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 // src/interactions/modals/ticketCloseReasonModal.ts
 import { 
   ModalSubmitInteraction,
@@ -13,8 +17,14 @@ import { fetchAllMessages, createTranscriptFile } from "../../utils/ticketUtils"
 import fs from "fs";
 import path from "path";
 import logger from "../../utils/logger";
-import { buildFeedbackPayload } from "../../utils/feedback";
+import { buildMessagePayload } from "../../utils/messages";
 
+/**
+ * @description Handles ticket close reason modal for interaction handling.
+ * @param client - Input client required to handle this routine.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Resolves when the routine has finished.
+ */
 export async function handleTicketCloseReasonModal(client: CustomClient, interaction: ModalSubmitInteraction) {
   try {
     // customId: ticket_close_reason_modal_<ticketId>_<closerId>
@@ -22,7 +32,7 @@ export async function handleTicketCloseReasonModal(client: CustomClient, interac
     // Expect parts like ["ticket","close","reason","modal","<ticketId>","<closerId>"]
     if (parts.length < 6) {
       await interaction.reply({
-        ...buildFeedbackPayload({
+        ...buildMessagePayload({
           tone: "error",
           title: "Invalid Modal",
           body: "Malformed modal ID.",
@@ -36,7 +46,7 @@ export async function handleTicketCloseReasonModal(client: CustomClient, interac
     const closerId = parts[5];
     if (String(interaction.user.id) !== String(closerId)) {
       await interaction.reply({
-        ...buildFeedbackPayload({
+        ...buildMessagePayload({
           tone: "error",
           title: "Not For You",
           body: "This modal is not for you.",
@@ -52,7 +62,7 @@ export async function handleTicketCloseReasonModal(client: CustomClient, interac
     const ticket = await TicketModel.findOne({ guildId: interaction.guildId, ticketId });
     if (!ticket) {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "error",
           title: "Ticket Not Found",
           body: "Ticket not found in DB.",
@@ -71,7 +81,7 @@ export async function handleTicketCloseReasonModal(client: CustomClient, interac
     const channel = interaction.channel;
     if (!channel) {
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "error",
           title: "Channel Unavailable",
           body: "Channel not available.",
@@ -87,7 +97,7 @@ export async function handleTicketCloseReasonModal(client: CustomClient, interac
     if (!filepath) {
       logger.error("[TICKET CLOSE REASON] createTranscriptFile returned no path.");
       await interaction.editReply(
-        buildFeedbackPayload({
+        buildMessagePayload({
           tone: "error",
           title: "Transcript Failed",
           body: "Failed to create transcript file.",
@@ -162,7 +172,7 @@ export async function handleTicketCloseReasonModal(client: CustomClient, interac
     }
 
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Ticket Closed",
         body: `Ticket #${ticketId} closed and transcript uploaded.`,
@@ -172,7 +182,7 @@ export async function handleTicketCloseReasonModal(client: CustomClient, interac
     logger.error("[TICKET CLOSE REASON] Unexpected error", err);
     try {
       await interaction.reply({
-        ...buildFeedbackPayload({
+        ...buildMessagePayload({
           tone: "error",
           title: "Ticket Close Failed",
           body: "An unexpected error occurred while closing the ticket.",

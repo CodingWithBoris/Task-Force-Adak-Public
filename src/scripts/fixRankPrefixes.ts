@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/fixRankPrefixes.ts
+ * @description Provides the fix rank prefixes maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import { Client, GatewayIntentBits, GuildMember } from "discord.js";
 import IConfig from "../base/interfaces/IConfig";
 import logger from "../utils/logger";
@@ -10,6 +14,10 @@ const PREFIX_REGEX = /^(?:\[[^\]]+\]\s*|[^|]+\s*\|\s*)/;
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Parses args for maintenance script execution.
+ * @returns Returns the computed result for this routine.
+ */
 function parseArgs(): ArgMap {
   const args: ArgMap = {};
   const parts = process.argv.slice(2);
@@ -28,6 +36,12 @@ function parseArgs(): ArgMap {
   return args;
 }
 
+/**
+ * @description Handles postfix for maintenance script execution.
+ * @param name - Input name required to run this routine.
+ * @param postfixValues - Input postfix values required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function stripPostfix(name: string, postfixValues: string[]): string {
   for (const postfix of postfixValues) {
     const escaped = postfix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -37,6 +51,12 @@ function stripPostfix(name: string, postfixValues: string[]): string {
   return name;
 }
 
+/**
+ * @description Resolves highest rank for maintenance script execution.
+ * @param member - Input member required to resolve runtime values.
+ * @param cfg - Input cfg required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolveHighestRank(member: GuildMember, cfg: IConfig): string | null {
   const rankOrder = cfg.rankOrder ?? cfg.RankOrder ?? [];
   const rankRoles = cfg.rankRoles ?? cfg.RankSystem ?? {};
@@ -58,6 +78,12 @@ function resolveHighestRank(member: GuildMember, cfg: IConfig): string | null {
   return null;
 }
 
+/**
+ * @description Resolves faction postfix for maintenance script execution.
+ * @param member - Input member required to resolve runtime values.
+ * @param cfg - Input cfg required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolveFactionPostfix(member: GuildMember, cfg: IConfig): string | null {
   const postfixes = cfg.alliedFactionPostfixes ?? {};
   for (const [roleIdRaw, postfixRaw] of Object.entries(postfixes)) {
@@ -71,6 +97,12 @@ function resolveFactionPostfix(member: GuildMember, cfg: IConfig): string | null
   return null;
 }
 
+/**
+ * @description Builds desired nickname for maintenance script execution.
+ * @param member - Input member required to build the required output.
+ * @param cfg - Input cfg required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildDesiredNickname(member: GuildMember, cfg: IConfig): string | null {
   const highestRank = resolveHighestRank(member, cfg);
   if (!highestRank) return null;
@@ -87,10 +119,19 @@ function buildDesiredNickname(member: GuildMember, cfg: IConfig): string | null 
   return `${highestRank} | ${safeBase}${postfix}`;
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @param ms - Input ms required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const args = parseArgs();
   const guildId = typeof args.guild === "string" ? args.guild : config.guildId;

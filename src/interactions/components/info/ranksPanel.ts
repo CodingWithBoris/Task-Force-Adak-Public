@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/components/info/ranksPanel.ts
+ * @description Defines interaction handling for ranks panel, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -8,7 +12,7 @@ import {
 import IConfig from "../../../base/interfaces/IConfig";
 
 const LEGACY_MENTIONS = {
-  O5: "<@&1371898163736219770>",
+  O5: "<@&1439680258319319204>",
   O4: "<@&1371898163736219769>",
   O3: "<@&1371898163715113000>",
   O2: "<@&1371898163715112999>",
@@ -34,6 +38,7 @@ const LEGACY_MENTIONS = {
   PFC: "<@&1371898163702661151>",
   PV2: "<@&1371898163702661150>",
   E1: "<@&1371898163681693898>",
+  PIT: "<@&1439680258239496339>",
   Trainee: "<@&1371898163681693897>",
 };
 
@@ -64,9 +69,16 @@ const RANK_KEYS: Record<keyof typeof LEGACY_MENTIONS, string | string[] | null> 
   PFC: ["E-3", "PFC"],
   PV2: ["E-2", "PV2"],
   E1: ["E-1", "PVT"],
+  PIT: ["E-0", "PIT"],
   Trainee: ["Trainee", "T"],
 };
 
+/**
+ * @description Handles logic for interaction handling.
+ * @param config - Input config required to run this routine.
+ * @param key - Input key required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function mention(config: IConfig, key: keyof typeof LEGACY_MENTIONS): string {
   const rankKey = RANK_KEYS[key];
   if (rankKey) {
@@ -81,6 +93,11 @@ function mention(config: IConfig, key: keyof typeof LEGACY_MENTIONS): string {
   return LEGACY_MENTIONS[key];
 }
 
+/**
+ * @description Builds ranks panel for interaction handling.
+ * @param config - Input config required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildRanksPanel(config: IConfig): ContainerBuilder {
   const separator = new SeparatorBuilder().setDivider(true).setSpacing(1);
 
@@ -149,8 +166,8 @@ export function buildRanksPanel(config: IConfig): ContainerBuilder {
  * Generally active member.
 * ${mention(config, "E1")}
  * Passed BCT.
-* ${mention(config, "E1")}
- * Awaiting BCT.`,
+* ${mention(config, "PIT")}
+ * Awaiting BCT (PIT / E0).`,
   );
 
   const progressionText = new TextDisplayBuilder().setContent(

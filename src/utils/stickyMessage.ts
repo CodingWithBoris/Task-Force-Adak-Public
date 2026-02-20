@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/stickyMessage.ts
+ * @description Provides reusable sticky message utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import { Message, TextChannel, Collection, MessageResolvable, MessageFlagsBitField } from "discord.js";
 import CustomClient from "../base/classes/CustomClient";
 import logger from "./logger";
@@ -24,9 +28,20 @@ interface StickyRegisterOptions {
 export default class StickyMessageManager {
   private entries = new Map<string, StickyEntry>();
 
-  constructor(private readonly client: CustomClient) {}
+    /**
+ * @description Initializes StickyMessageManager with dependencies required for shared utility behavior.
+ * @param client - Input client required to run this routine.
+ */
+constructor(private readonly client: CustomClient) {}
 
-  public async register(
+    /**
+ * @description Handles logic for shared utility behavior.
+ * @param channelId - Input channel id required to run this routine.
+ * @param builder - Input builder required to run this routine.
+ * @param options - Input options required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async register(
     channelId: string,
     builder: StickyMessageBuilder,
     options: StickyRegisterOptions = {},
@@ -63,18 +78,33 @@ export default class StickyMessageManager {
     }
   }
 
-  public unregister(channelId: string): void {
+    /**
+ * @description Handles logic for shared utility behavior.
+ * @param channelId - Input channel id required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public unregister(channelId: string): void {
     this.entries.delete(channelId);
   }
 
-  public async handleIncomingMessage(message: Message): Promise<void> {
+    /**
+ * @description Handles incoming message for shared utility behavior.
+ * @param message - Input message required to handle this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async handleIncomingMessage(message: Message): Promise<void> {
     if (message.author.id === this.client.user?.id) return;
     const entry = this.entries.get(message.channelId);
     if (!entry) return;
     await this.refresh(message.channelId);
   }
 
-  private async refresh(channelId: string): Promise<void> {
+    /**
+ * @description Handles logic for shared utility behavior.
+ * @param channelId - Input channel id required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async refresh(channelId: string): Promise<void> {
     const entry = this.entries.get(channelId);
     if (!entry) return;
 
@@ -120,7 +150,13 @@ export default class StickyMessageManager {
     }
   }
 
-  private async locateExistingMessage(channelId: string, detector: StickyMessageDetector): Promise<string | null> {
+    /**
+ * @description Handles existing message for shared utility behavior.
+ * @param channelId - Input channel id required to run this routine.
+ * @param detector - Input detector required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+private async locateExistingMessage(channelId: string, detector: StickyMessageDetector): Promise<string | null> {
     const channel = await this.client.channels.fetch(channelId).catch(() => null);
     if (!channel || !channel.isTextBased()) return null;
     const messages = (await channel.messages.fetch({ limit: 25 }).catch(() => null)) as Collection<string, Message> | null;

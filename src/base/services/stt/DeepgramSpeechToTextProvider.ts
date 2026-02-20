@@ -1,6 +1,17 @@
+/**
+ * @file src/base/services/stt/DeepgramSpeechToTextProvider.ts
+ * @description Provides the deepgram speech to text provider service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import fetch from "node-fetch";
 import { SpeechToTextProvider, SpeechToTextRequest, SpeechToTextResult } from "./types";
 
+/**
+ * @description Handles to wav for service orchestration.
+ * @param pcm - Input pcm required to run this routine.
+ * @param sampleRate - Input sample rate required to run this routine.
+ * @param channels - Input channels required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function pcmToWav(pcm: Buffer, sampleRate: number, channels: number): Buffer {
   const header = Buffer.alloc(44);
   const byteRate = sampleRate * channels * 2;
@@ -28,16 +39,30 @@ export class DeepgramSpeechToTextProvider implements SpeechToTextProvider {
   private readonly apiKey?: string;
   private readonly model?: string;
 
-  constructor(apiKey?: string, model = "nova-2") {
+    /**
+ * @description Initializes DeepgramSpeechToTextProvider with dependencies required for service orchestration.
+ * @param apiKey - Input api key required to run this routine.
+ * @param model - Input model required to run this routine.
+ */
+constructor(apiKey?: string, model = "nova-2") {
     this.apiKey = apiKey;
     this.model = model;
   }
 
-  isConfigured(): boolean {
+    /**
+ * @description Checks whether configured meets expected conditions for service orchestration.
+ * @returns True when the check passes; otherwise false.
+ */
+isConfigured(): boolean {
     return Boolean(this.apiKey);
   }
 
-  async transcribe(request: SpeechToTextRequest): Promise<SpeechToTextResult | null> {
+    /**
+ * @description Handles logic for service orchestration.
+ * @param request - Input request required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+async transcribe(request: SpeechToTextRequest): Promise<SpeechToTextResult | null> {
     if (!this.apiKey) return null;
 
     const sampleRate = request.sampleRate ?? 48000;

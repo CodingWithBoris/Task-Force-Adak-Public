@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/stt/index.ts
+ * @description Provides the stt module service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import { DeepgramSpeechToTextProvider } from "./DeepgramSpeechToTextProvider";
 import { NullSpeechToTextProvider } from "./NullSpeechToTextProvider";
 import { SpeechToTextProvider } from "./types";
@@ -10,8 +14,9 @@ export interface SpeechToTextConfig {
 }
 
 /**
- * Simple factory to pick a provider based on config or environment.
- * Currently ships Deepgram and a Null fallback; swap in additional providers as needed.
+ * @description Creates speech to text provider for service orchestration.
+ * @param cfg - Input cfg required to create the required output.
+ * @returns Returns the computed result for this routine.
  */
 export function createSpeechToTextProvider(cfg?: SpeechToTextConfig): SpeechToTextProvider {
   const provider = (cfg?.provider ?? process.env.STT_PROVIDER ?? "deepgram").toLowerCase();

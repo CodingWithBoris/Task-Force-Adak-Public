@@ -1,3 +1,7 @@
+/**
+ * @file src/events/guild/MemberJoinLog.ts
+ * @description Handles the member join log event pipeline for guild-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import { ContainerBuilder, Events, GuildMember, SeparatorBuilder, TextDisplayBuilder } from "discord.js";
 import Event from "../../base/classes/Event";
 import CustomClient from "../../base/classes/CustomClient";
@@ -5,12 +9,21 @@ import { buildInviteUsesMap, findUsedInvite } from "../../utils/inviteUtils";
 import { sendModLog } from "../../utils/modLog";
 import logger from "../../utils/logger";
 
+/**
+ * @description Formats timestamp for event handling.
+ * @param date - Input date required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatTimestamp(date: Date): string {
   return `<t:${Math.floor(date.getTime() / 1000)}:F>`;
 }
 
 export default class MemberJoinLog extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes MemberJoinLog with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.GuildMemberAdd,
       description: "Logs member joins with invite info.",
@@ -18,7 +31,12 @@ export default class MemberJoinLog extends Event {
     });
   }
 
-  public async Execute(member: GuildMember) {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param member - Input member required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(member: GuildMember) {
     const client = this.client as CustomClient;
     const guild = member.guild;
     const cachedInvites = client.inviteCache.get(guild.id);

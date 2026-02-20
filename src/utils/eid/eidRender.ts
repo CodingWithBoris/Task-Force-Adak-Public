@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/eid/eidRender.ts
+ * @description Provides reusable eid render utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import { AttachmentBuilder } from "discord.js";
 import { CivilianFields, RealEidKind } from "./eidTypes";
 import { LAYOUTS } from "./eidLayouts";
@@ -25,11 +29,23 @@ type RenderCardOutput = {
   fileName: string;
 };
 
+/**
+ * @description Renders card for shared utility behavior.
+ * @param kind - Input kind required to render output content.
+ * @param data - Input data required to render output content.
+ * @returns Resolves when the routine has finished.
+ */
 export async function renderCard(kind: RealEidKind, data: RenderData): Promise<AttachmentBuilder> {
   const { buffer, fileName } = await renderCardBuffer(kind, data);
   return new AttachmentBuilder(buffer, { name: fileName });
 }
 
+/**
+ * @description Renders card buffer for shared utility behavior.
+ * @param kind - Input kind required to render output content.
+ * @param data - Input data required to render output content.
+ * @returns Resolves when the routine has finished.
+ */
 export async function renderCardBuffer(kind: RealEidKind, data: RenderData): Promise<RenderCardOutput> {
   const layout = LAYOUTS[kind];
   const base = await loadLocalImage(layout.basePath);
@@ -40,7 +56,16 @@ export async function renderCardBuffer(kind: RealEidKind, data: RenderData): Pro
   const ctx = canvas.getContext("2d");
   ctx.drawImage(base, 0, 0);
 
-  const draw = (text: string, x: number, y: number, size = 18, align: CanvasTextAlign = "left") => {
+    /**
+ * @description Handles logic for shared utility behavior.
+ * @param text - Input text required to run this routine.
+ * @param x - Input x required to run this routine.
+ * @param y - Input y required to run this routine.
+ * @param size - Input size required to run this routine.
+ * @param align - Input align required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
+const draw = (text: string, x: number, y: number, size = 18, align: CanvasTextAlign = "left") => {
     const resolvedSize = kind === "civi" ? 20 : size;
     ctx.font = `${resolvedSize}px ${fontFamily}`;
     ctx.fillStyle = textColor;

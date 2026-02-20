@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/listChannelNames.ts
+ * @description Provides the list channel names maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import { ChannelType, Client, GatewayIntentBits } from "discord.js";
 import IConfig from "../base/interfaces/IConfig";
 import logger from "../utils/logger";
@@ -8,6 +12,10 @@ type FormatKind = "lines" | "csv" | "json";
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Parses args for maintenance script execution.
+ * @returns Returns the computed result for this routine.
+ */
 function parseArgs(): ArgMap {
   const args: ArgMap = {};
   const parts = process.argv.slice(2);
@@ -26,6 +34,11 @@ function parseArgs(): ArgMap {
   return args;
 }
 
+/**
+ * @description Handles for ready for maintenance script execution.
+ * @param client - Input client required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function waitForReady(client: Client): Promise<void> {
   if (client.isReady()) return;
   await new Promise<void>((resolve) => {
@@ -33,10 +46,22 @@ async function waitForReady(client: Client): Promise<void> {
   });
 }
 
+/**
+ * @description Handles sorted list for maintenance script execution.
+ * @param set - Input set required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function toSortedList(set: Set<string>): string[] {
   return [...set].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 }
 
+/**
+ * @description Renders list for maintenance script execution.
+ * @param items - Input items required to render output content.
+ * @param format - Input format required to render output content.
+ * @param label - Input label required to render output content.
+ * @returns Returns the computed result for this routine.
+ */
 function renderList(items: string[], format: FormatKind, label?: string): string {
   if (format === "json") {
     return label
@@ -51,6 +76,11 @@ function renderList(items: string[], format: FormatKind, label?: string): string
   return label ? `${label}:\n${lines}` : lines;
 }
 
+/**
+ * @description Retrieves channel kind label for maintenance script execution.
+ * @param type - Input type required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getChannelKindLabel(type: ChannelType): string {
   switch (type) {
     case ChannelType.GuildText:
@@ -68,6 +98,10 @@ function getChannelKindLabel(type: ChannelType): string {
   }
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const args = parseArgs();
   const guildId = typeof args.guild === "string" ? args.guild : config.guildId;

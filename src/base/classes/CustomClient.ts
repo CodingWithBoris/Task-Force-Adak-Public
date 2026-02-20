@@ -1,3 +1,7 @@
+/**
+ * @file src/base/classes/CustomClient.ts
+ * @description Defines the custom client base class used to encapsulate reusable architecture behavior across TF-A commands and events.
+ */
 import { Client, Collection, GatewayIntentBits } from "discord.js";
 import IConfig from "../interfaces/IConfig";
 import Handler from "./Handler";
@@ -14,9 +18,9 @@ import DepartmentSyncService from "../services/DepartmentSyncService";
 import CaseDocSyncService from "../services/CaseDocSyncService";
 import FormAutoGradeService from "../services/FormAutoGradeService";
 import TrainingSyncService from "../services/TrainingSyncService";
+import EventAttendanceReminderService from "../services/EventAttendanceReminderService";
 import { loadConfig } from "../../utils/configLoader";
 import ConfigApiServer from "../services/ConfigApiServer";
-import { applyFeedbackToDiscordStructures } from "../../utils/feedback";
 
 export default class CustomClient extends Client {
   handler: Handler;
@@ -32,6 +36,7 @@ export default class CustomClient extends Client {
   caseDocSyncService?: CaseDocSyncService;
   formAutoGradeService?: FormAutoGradeService;
   trainingSyncService?: TrainingSyncService;
+  eventAttendanceReminderService?: EventAttendanceReminderService;
   configApiServer?: ConfigApiServer;
   stickyMessages: StickyMessageManager;
   transcripts: TranscriptManager;
@@ -40,7 +45,10 @@ export default class CustomClient extends Client {
   
   verificationCodes: Map<string, { code: string; username: string; userId: number; createdAt: number }>;
 
-  constructor() {
+    /**
+ * @description Initializes CustomClient with dependencies required for module execution.
+ */
+constructor() {
     super({
       intents: [
         GatewayIntentBits.Guilds,
@@ -53,7 +61,6 @@ export default class CustomClient extends Client {
     });
 
     this.config = loadConfig();
-    applyFeedbackToDiscordStructures();
     this.handler = new Handler(this);
     this.commands = new Collection();
     this.subCommands = new Collection();
@@ -66,13 +73,44 @@ export default class CustomClient extends Client {
     this.voiceSessions = new Map();
   }
 
-  public async Init(): Promise<void> {
-    this.LoadHandlers();
+    /**
+ * @description Connects database for module execution.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async connectDatabase(): Promise<void> {
+    const maxRetries = 3;
+    let retries = 0;
 
-    await mongoose
-      .connect(this.config.mongoURI)
-      .then(() => logger.info("Connected to MongoDB"))
-      .catch((err) => logger.error("Failed to connect to MongoDB", err));
+    while (retries < maxRetries) {
+      try {
+        await mongoose.connect(this.config.mongoURI, {
+          serverSelectionTimeoutMS: 5000,
+          socketTimeoutMS: 45000,
+        });
+        logger.info("[DB] Connected to MongoDB successfully");
+        return;
+      } catch (err) {
+        retries += 1;
+        logger.error(`[DB] Connection attempt ${retries} failed`, err);
+
+        if (retries >= maxRetries) {
+          logger.error("[DB] Max retries reached. Exiting...");
+          process.exit(1);
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 2000 * retries));
+      }
+    }
+  }
+
+    /**
+ * @description Initializes runtime state for module execution.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async Init(): Promise<void> {
+    await this.LoadHandlers();
+
+    await this.connectDatabase();
 
     try {
       this.rosterSyncService = new RosterSyncService(this);
@@ -117,6 +155,12 @@ export default class CustomClient extends Client {
     }
 
     try {
+      this.eventAttendanceReminderService = new EventAttendanceReminderService(this);
+    } catch (err) {
+      logger.error("Failed to start EventAttendanceReminderService", err);
+    }
+
+    try {
       this.configApiServer = new ConfigApiServer(this);
       this.configApiServer.start();
     } catch (err) {
@@ -128,8 +172,14 @@ export default class CustomClient extends Client {
         .catch((err) => logger.error("Failed to login", err))
   }
 
-  private LoadHandlers(): void {
-    this.handler.LoadEvents();
-    this.handler.LoadCommands();
+    /**
+ * @description Loads handlers for module execution.
+ * @returns Completes after applying side effects for this routine.
+ */
+private async LoadHandlers(): Promise<void> {
+    await Promise.all([
+      this.handler.LoadEvents(),
+      this.handler.LoadCommands(),
+    ]);
   }
 }

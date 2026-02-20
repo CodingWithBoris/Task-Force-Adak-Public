@@ -1,7 +1,13 @@
+/**
+ * @file src/ai/services/AiExamGraderService.ts
+ * @description Implements ai exam grader service AI service logic, coordinating retrieval, generation, scoring, and guardrails used by TF-A assistant features.
+ */
 import "dotenv/config";
 import OpenAI from "openai";
 import logger from "../../utils/logger";
 import AiSearchService from "./AiSearchService";
+import { examGradeLimiter } from "../../utils/RateLimiter";
+import MetricsService from "../../utils/MetricsService";
 
 export type ExamGradeResult = {
   score: number;
@@ -17,6 +23,11 @@ const openai = new OpenAI({
   apiKey: apiKey ?? "",
 });
 
+/**
+ * @description Handles json for service orchestration.
+ * @param content - Input content required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function extractJson(content: string): Record<string, any> | null {
   try {
     return JSON.parse(content);
@@ -31,6 +42,11 @@ function extractJson(content: string): Record<string, any> | null {
   }
 }
 
+/**
+ * @description Formats notes for service orchestration.
+ * @param notes - Input notes required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatNotes(notes: string): string {
   const trimmed = notes.trim();
   if (!trimmed) return "";
@@ -51,13 +67,44 @@ function formatNotes(notes: string): string {
 }
 
 export default class AiExamGraderService {
-  static async grade(
+    /**
+ * @description Handles logic for service orchestration.
+ * @param formName - Input form name required to run this routine.
+ * @param maxScore - Input max score required to run this routine.
+ * @param fullResponseText - Input full response text required to run this routine.
+ * @param questionCount - Input question count required to run this routine.
+ * @param options - Input options required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
+static async grade(
     formName: string,
     maxScore: number,
     fullResponseText: string,
     questionCount?: number,
+    options?: { userId?: string; guildId?: string; examType?: string },
   ): Promise<ExamGradeResult> {
+    const startTime = Date.now();
+    let tokens = 0;
+    let success = false;
+    let finalScore = 0;
     try {
+      const rateLimitUserId =
+        options?.userId && options.userId.startsWith("system:")
+          ? undefined
+          : options?.userId;
+      if (rateLimitUserId) {
+        const allowed = await examGradeLimiter.checkLimit(rateLimitUserId, "exam_grade");
+        if (!allowed) {
+          const waitTime = Math.ceil(
+            examGradeLimiter.getRemainingTime(rateLimitUserId, "exam_grade") / 1000,
+          );
+          return {
+            score: 0,
+            notes: `Rate limit exceeded. Please wait ${waitTime} seconds before retrying.`,
+          };
+        }
+      }
+
       const docs = await AiSearchService.vectorSearch(fullResponseText);
       const context = docs.length
         ? docs
@@ -100,6 +147,8 @@ export default class AiExamGraderService {
         ],
       });
 
+      tokens = completion.usage?.total_tokens || 0;
+
       const content = completion.choices[0]?.message?.content?.trim() ?? "";
       const parsed = extractJson(content);
       if (!parsed) {
@@ -113,11 +162,13 @@ export default class AiExamGraderService {
       const score = Number.isFinite(rawScore)
         ? Math.min(Math.max(rawScore, 0), maxScore)
         : 0;
+      finalScore = score;
       const notes =
         typeof parsed.notes === "string" && parsed.notes.trim()
           ? formatNotes(parsed.notes)
           : "No notes provided.";
 
+      success = true;
       return { score, notes };
     } catch (err) {
       logger.error("[AI] Exam grading failed", err);
@@ -125,6 +176,18 @@ export default class AiExamGraderService {
         score: 0,
         notes: "AI grading failed.",
       };
+    } finally {
+      if (options?.userId && success) {
+        const latencyMs = Date.now() - startTime;
+        await MetricsService.trackExamGrade(
+          options.userId,
+          options.examType ?? formName,
+          finalScore,
+          latencyMs,
+          tokens,
+          options.guildId,
+        );
+      }
     }
   }
 }

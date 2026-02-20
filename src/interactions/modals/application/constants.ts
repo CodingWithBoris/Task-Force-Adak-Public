@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/modals/application/constants.ts
+ * @description Defines interaction handling for constants, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import { ButtonInteraction, ModalSubmitInteraction } from "discord.js";
 
 export type ApplicationKind = "enlist" | "allied" | "guest";
@@ -60,10 +64,20 @@ const MODAL_KIND_LOOKUP = Object.entries(APPLICATION_MODAL_IDS).reduce<Record<st
   {},
 );
 
+/**
+ * @description Retrieves application kind from button for interaction handling.
+ * @param interaction - Input interaction required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getApplicationKindFromButton(interaction: ButtonInteraction): ApplicationKind | null {
   return BUTTON_KIND_LOOKUP[interaction.customId] ?? null;
 }
 
+/**
+ * @description Retrieves application kind from modal for interaction handling.
+ * @param interaction - Input interaction required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 export function getApplicationKindFromModal(interaction: ModalSubmitInteraction): ApplicationKind | null {
   return MODAL_KIND_LOOKUP[interaction.customId] ?? null;
 }

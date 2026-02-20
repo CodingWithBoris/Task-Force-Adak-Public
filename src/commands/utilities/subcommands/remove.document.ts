@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/utilities/subcommands/remove.document.ts
+ * @description Implements the remove document command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import { CacheType, ChatInputCommandInteraction, GuildMember } from "discord.js";
 import SubCommand from "../../../base/classes/SubCommand";
 import CustomClient from "../../../base/classes/CustomClient";
@@ -6,10 +10,20 @@ import { getOfficerDocSectionLabel } from "../../../utils/officerDocuments";
 import logger from "../../../utils/logger";
 import IConfig from "../../../base/interfaces/IConfig";
 
+/**
+ * @description Handles regex for command processing.
+ * @param value - Input value required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/**
+ * @description Resolves remove role ids for command processing.
+ * @param config - Input config required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolveRemoveRoleIds(config: IConfig): string[] {
   const genre = config.RankGenre;
   return [genre?.Commissioned, genre?.Hicom].filter(
@@ -17,16 +31,31 @@ function resolveRemoveRoleIds(config: IConfig): string[] {
   );
 }
 
+/**
+ * @description Checks whether any role meets expected conditions for command processing.
+ * @param member - Input member required to evaluate the current condition.
+ * @param roleIds - Input role ids required to evaluate the current condition.
+ * @returns True when the check passes; otherwise false.
+ */
 function hasAnyRole(member: GuildMember, roleIds: string[]): boolean {
   return roleIds.some((roleId) => member.roles.cache.has(roleId));
 }
 
 export default class RemoveDocumentSubcommand extends SubCommand {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes RemoveDocumentSubcommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, { name: "remove.document" });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply({
         content: "This command can only be used in a server.",

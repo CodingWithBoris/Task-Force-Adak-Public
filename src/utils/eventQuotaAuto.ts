@@ -1,13 +1,27 @@
+/**
+ * @file src/utils/eventQuotaAuto.ts
+ * @description Provides reusable event quota auto utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 import { Message } from "discord.js";
 import EventQuotaModel from "../base/schemas/EventQuota";
 
 const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF\u2060]/g;
 
+/**
+ * @description Handles mention id for shared utility behavior.
+ * @param line - Input line required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function extractMentionId(line: string): string | null {
   const match = line.match(/<@!?(\d+)>/);
   return match ? match[1] : null;
 }
 
+/**
+ * @description Parses event log participants for shared utility behavior.
+ * @param content - Input content required to parse incoming input.
+ * @returns Returns the computed result for this routine.
+ */
 export function parseEventLogParticipants(content: string): {
   hostId?: string;
   coHostId?: string;
@@ -45,6 +59,11 @@ export function parseEventLogParticipants(content: string): {
   return { hostId, coHostId };
 }
 
+/**
+ * @description Handles event quota from log for shared utility behavior.
+ * @param message - Input message required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
 export async function upsertEventQuotaFromLog(message: Message) {
   const parsed = parseEventLogParticipants(message.content ?? "");
   if (!parsed) return { created: false, updated: false };

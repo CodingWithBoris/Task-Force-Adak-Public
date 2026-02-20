@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/modals/moderationModals.ts
+ * @description Defines interaction handling for moderation modals, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import {
   ModalSubmitInteraction,
   EmbedBuilder,
@@ -6,15 +10,22 @@ import CustomClient from "../../base/classes/CustomClient";
 import logger from "../../utils/logger";
 import UserModeration from "../../base/schemas/UserModeration";
 import { getOrCreateThread, parseDuration, buildProfileEmbed } from "../../utils/moderationUtils"; // ✅ added buildProfileEmbed
-import { buildFeedbackPayload, FeedbackOptions } from "../../utils/feedback";
+import { buildMessagePayload, MessageOptions } from "../../utils/messages";
 
+/**
+ * @description Handles respond for interaction handling.
+ * @param interaction - Input interaction required to run this routine.
+ * @param options - Input options required to run this routine.
+ * @param ephemeral - Input ephemeral required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
 async function safeRespond(
   interaction: ModalSubmitInteraction,
-  options: FeedbackOptions,
+  options: MessageOptions,
   ephemeral = true
 ) {
   try {
-    const payload = buildFeedbackPayload(options);
+    const payload = buildMessagePayload(options);
     if (interaction.replied) return interaction.followUp({ ...payload, ephemeral });
     if (interaction.deferred) return interaction.editReply(payload);
     return interaction.reply({ ...payload, ephemeral });
@@ -23,6 +34,12 @@ async function safeRespond(
   }
 }
 
+/**
+ * @description Handles moderation modal for interaction handling.
+ * @param client - Input client required to handle this routine.
+ * @param interaction - Input interaction required to handle this routine.
+ * @returns Resolves when the routine has finished.
+ */
 export async function handleModerationModal(client: CustomClient, interaction: ModalSubmitInteraction) {
   await interaction.deferReply({ ephemeral: true }).catch(() => {});
 

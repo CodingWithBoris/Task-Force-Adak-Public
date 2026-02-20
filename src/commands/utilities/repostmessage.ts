@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/utilities/repostmessage.ts
+ * @description Implements the repostmessage command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   ApplicationCommandOptionType,
   CacheType,
@@ -12,12 +16,20 @@ import { buildRepostRow, scheduleNextReminder } from "../../utils/repostManager"
 import RepostJobModel from "../../base/schemas/RepostJob";
 import logger from "../../utils/logger";
 
+/**
+ * @description Creates id for command processing.
+ * @returns Returns the computed result for this routine.
+ */
 function makeId() {
   return `repost_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
 export default class RepostMessageCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes RepostMessageCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "repostmessage",
       description:
@@ -43,7 +55,12 @@ export default class RepostMessageCommand extends Command {
     });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
     if (!interaction.guild) {
       return interaction.reply({
         content: "Use this inside a server.",
@@ -88,10 +105,14 @@ export default class RepostMessageCommand extends Command {
     );
 
     try {
-      await targetChannel.send({
+      const sent = await targetChannel.send({
         content,
         components: [buildRepostRow(customId, buttonLabel)],
       });
+      await RepostJobModel.updateOne(
+        { jobId: customId },
+        { $set: { messageId: sent.id } }
+      );
       logger.info(`[Repost] posted initial message job=${customId} channel=${targetChannel.id}`);
     } catch (err) {
       logger.error(`[Repost] failed to send initial message job=${customId} channel=${targetChannel.id}`, err);

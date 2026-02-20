@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/testModerationFilter.ts
+ * @description Provides the test moderation filter maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import IConfig from "../base/interfaces/IConfig";
 import { ModerationFilterService } from "../utils/moderationFilter";
 import { loadConfig } from "../utils/configLoader";

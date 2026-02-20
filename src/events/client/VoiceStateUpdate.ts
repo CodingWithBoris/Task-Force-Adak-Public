@@ -1,3 +1,7 @@
+/**
+ * @file src/events/client/VoiceStateUpdate.ts
+ * @description Handles the voice state update event pipeline for client-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import {
   ContainerBuilder,
   Events,
@@ -14,6 +18,11 @@ import { sendModLog } from "../../utils/modLog";
 import StatisticsService from "../../base/services/StatisticsService";
 import logger from "../../utils/logger";
 
+/**
+ * @description Formats duration for event handling.
+ * @param ms - Input ms required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatDuration(ms: number): string {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
   const hours = Math.floor(totalSeconds / 3600);
@@ -28,7 +37,11 @@ function formatDuration(ms: number): string {
 export default class VoiceStateUpdate extends Event {
   config: IConfig;
 
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes VoiceStateUpdate with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.VoiceStateUpdate,
       description: "Handles users joining or leaving voice channels",
@@ -37,7 +50,13 @@ export default class VoiceStateUpdate extends Event {
     this.config = this.client.config;
   }
 
-  async Execute(oldState: VoiceState, newState: VoiceState) {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param oldState - Input old state required to execute the routine.
+ * @param newState - Input new state required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+async Execute(oldState: VoiceState, newState: VoiceState) {
     try {
       const waitingRoomChannelId = this.config.waitingRoom;
       const officeChannelIds = this.config.offices;

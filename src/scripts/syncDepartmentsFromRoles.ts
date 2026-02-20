@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/syncDepartmentsFromRoles.ts
+ * @description Provides the sync departments from roles maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import { Client, GatewayIntentBits, GuildMember } from "discord.js";
 import mongoose from "mongoose";
 import IConfig from "../base/interfaces/IConfig";
@@ -17,6 +21,10 @@ const DEFAULT_DELAY_MS = 200;
 
 const config: IConfig = loadConfig();
 
+/**
+ * @description Parses args for maintenance script execution.
+ * @returns Returns the computed result for this routine.
+ */
 function parseArgs(): ArgMap {
   const args: ArgMap = {};
   const parts = process.argv.slice(2);
@@ -35,6 +43,11 @@ function parseArgs(): ArgMap {
   return args;
 }
 
+/**
+ * @description Handles label for maintenance script execution.
+ * @param input - Input input required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeLabel(input?: string | null): string | null {
   if (!input) return null;
   const trimmed = input.trim();
@@ -42,6 +55,12 @@ function normalizeLabel(input?: string | null): string | null {
   return trimmed.toLowerCase().replace(/\s+/g, " ");
 }
 
+/**
+ * @description Resolves key for maintenance script execution.
+ * @param map - Input map required to resolve runtime values.
+ * @param label - Input label required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolveKey<T>(map: Record<string, T>, label: string): string | null {
   const target = normalizeLabel(label);
   if (!target) return null;
@@ -51,6 +70,13 @@ function resolveKey<T>(map: Record<string, T>, label: string): string | null {
   return null;
 }
 
+/**
+ * @description Resolves rank for maintenance script execution.
+ * @param member - Input member required to resolve runtime values.
+ * @param roles - Input roles required to resolve runtime values.
+ * @param contextLabel - Input context label required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 function resolveRank(
   member: GuildMember,
   roles: RankRole[],
@@ -65,10 +91,24 @@ function resolveRank(
   return matches[0].rank;
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @param ms - Input ms required to run this routine.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * @description Handles entry for maintenance script execution.
+ * @param member - Input member required to run this routine.
+ * @param department - Input department required to run this routine.
+ * @param subDepartment - Input sub department required to run this routine.
+ * @param rank - Input rank required to run this routine.
+ * @param dryRun - Input dry run required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
 async function upsertEntry(
   member: GuildMember,
   department: string,
@@ -135,6 +175,10 @@ async function upsertEntry(
   }
 }
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const args = parseArgs();
   const guildId = typeof args.guild === "string" ? args.guild : config.guildId;

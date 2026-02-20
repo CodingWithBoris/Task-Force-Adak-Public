@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/moderationUtils.ts
+ * @description Provides reusable moderation utils utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 // src/utils/moderationUtils.ts
 import {
   ActionRowBuilder,
@@ -14,6 +18,13 @@ import CustomClient from "../base/classes/CustomClient";
 import UserModeration, { IUserModeration } from "../base/schemas/UserModeration";
 import logger from "./logger";
 
+/**
+ * @description Retrieves or create thread for shared utility behavior.
+ * @param client - Input client required to retrieve the required data.
+ * @param guildId - Input guild id required to retrieve the required data.
+ * @param userId - Input user id required to retrieve the required data.
+ * @returns Resolves when the routine has finished.
+ */
 export async function getOrCreateThread(
   client: CustomClient,
   guildId: string,
@@ -112,6 +123,12 @@ export async function getOrCreateThread(
   return { thread, profileMessage };
 }
 
+/**
+ * @description Builds profile embed for shared utility behavior.
+ * @param user - Input user required to build the required output.
+ * @param doc - Input doc required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildProfileEmbed(
   user: User,
   doc: IUserModeration
@@ -149,6 +166,11 @@ export function buildProfileEmbed(
   return embed;
 }
 
+/**
+ * @description Builds buttons for shared utility behavior.
+ * @param userId - Input user id required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 export function buildButtons(userId: string): ActionRowBuilder<ButtonBuilder> {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
@@ -170,6 +192,11 @@ export function buildButtons(userId: string): ActionRowBuilder<ButtonBuilder> {
   );
 }
 
+/**
+ * @description Parses duration for shared utility behavior.
+ * @param str - Input str required to parse incoming input.
+ * @returns Returns the computed result for this routine.
+ */
 export function parseDuration(str: string): number | null {
   str = str
     .trim()

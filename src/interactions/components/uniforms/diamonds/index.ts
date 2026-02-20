@@ -1,6 +1,15 @@
+/**
+ * @file src/interactions/components/uniforms/diamonds/index.ts
+ * @description Defines interaction handling for diamonds module, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import { UniformVariant } from "../types";
 import { buildUniformPanel } from "../../info/uniformTemplate";
 
+/**
+ * @description Handles logic for interaction handling.
+ * @param lines - Input lines required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 const wrap = (lines: string[]) => [lines.join("\n")];
 const galleryImages = {
   forest: [
@@ -35,6 +44,12 @@ const galleryImages = {
   ],
 };
 
+/**
+ * @description Builds diamond style uniforms for interaction handling.
+ * @param companyKey - Input company key required to build the required output.
+ * @param companyName - Input company name required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildDiamondStyleUniforms(companyKey: string, companyName: string): UniformVariant[] {
   const heading = `# ${companyName} Company`;
   const formalToggle = {
@@ -76,20 +91,12 @@ function buildDiamondStyleUniforms(companyKey: string, companyName: string): Uni
         buildUniformPanel({
           heading: `${heading} - Arid Uniform`,
           body: wrap([
-            "**Uniform**: G3 Combat - Varicam Tropic",
-            "**Helmet**: INTEL Rail 3.0 Ballistic - All Arid/Coyote",
-            "> Dual/Quad NVGs",
-            "> HALBOC 640-01",
-            "> Battery Power Supply",
-            "**Headgear / Face**:",
-            "> Profile NVGs",
-            "> Ski mask - Ranger Arid/Coyote",
-            "> Any COMSET (not IV)",
-            "**Vest**: MPC 2.0 - All Arid/Coyote",
-            "> ATAK",
-            "> Includes radio",
-            "**Backpack**: Minimal-sized - Arid/Coyote",
-            "**Belt**: Task Force - Arid/Coyote",
+            "**Uniform**: G3 Combat - Varicam Arid/Coyote",
+            "**Helmet**: Aegis MT - Coyote",
+            "**Vest**: MPC 2.0 - Coyote",
+            "**Backpack**: 1476A - Coyote",
+            "**Belt**: Task Force - Coyote",
+            "**Gloves**: Marksman Mits",
           ]),
           gallery: galleryImages.arid,
           toggle: formalToggle,
@@ -102,20 +109,18 @@ function buildDiamondStyleUniforms(companyKey: string, companyName: string): Uni
         buildUniformPanel({
           heading: `${heading} - Snow`,
           body: wrap([
-            "**Uniform**: Overwhites",
-            "**Helmet**: INTEL Rail 3.0 Ballistic - All Arid/Coyote",
-            "> Dual/Quad NVGs",
-            "> HALBOC 640-01",
-            "> Battery Power Supply",
-            "**Headgear / Face**:",
-            "> Profile NVGs",
-            "> Ski mask - Ranger flat white/Alpine",
-            "> Any COMSET (not IV)",
-            "**Vest**: MPC 2.0 - All flat white/Alpine",
-            "> ATAK",
-            "> Includes radio",
-            "**Backpack**: Minimal-sized - flat white/Alpine",
-            "**Belt**: Task Force - flat white/Alpine",
+            "**Uniform**: Winter camo (as issued)",
+            "**Helmet**: Aegis MT (Urban tan 478)",
+            "> Shell exterior accessory: Maritime Helmet cover solid stretch (White)",
+            "> Night vision shroud accessory: Profile NVG (stow) or NVGs (PVS-31 Charlie articulate pods + stow mount)",
+            "> Diamonds + high ranks may use GPNVGS 18s",
+            "> Peripheral type: Commset V position (AFT)",
+            "> Loop face accessory: battery pack",
+            "> Loop face accessory: counterweight",
+            "> Loop face accessory: HALBOC 640-01",
+            "> Patches: any",
+            "**Vest**: CVS or MPC.20 (Coyote 498)",
+            "> Must include 3x STANAG magazines (or the type of mag your gun uses)",
           ]),
           gallery: galleryImages.snow,
           toggle: formalToggle,
@@ -128,20 +133,14 @@ function buildDiamondStyleUniforms(companyKey: string, companyName: string): Uni
         buildUniformPanel({
           heading: `${heading} - Urban`,
           body: wrap([
-            "**Uniform**: G3 Combat Varicam Black",
-            "**Helmet**: INTEL Rail 3.0 Ballistic - All Default/Black",
-            "> Dual/Quad NVGs",
-            "> HALBOC 640-01",
-            "> Battery Power Supply",
-            "**Headgear / Face**:",
-            "> Profile NVGs",
-            "> Ski mask - Ranger Default/Black",
-            "> Any COMSET (not IV)",
-            "**Vest**: MPC 2.0 - All Default/Black",
-            "> ATAK",
-            "> Includes radio",
-            "**Backpack**: Minimal-sized - Default/Black",
-            "**Belt**: Task Force - Default/Black",
+            "**Uniform Top**: APC Rapid Long Sleeve shirt - Black",
+            "**Uniform Bottom**: Specter U(Brown Grey)",
+            "**Helmet**: Aegis MT - All Black",
+            "**Vest**: MPC 2.0 - All Black",
+            "**Backpack**: 1476A - All Black",
+            "**Belt**: Task Force - Ranger Green",
+            "**Gloves**: HOG Alpha",
+            "**Notes**: Accessories must be black or dark colors.",
           ]),
           gallery: galleryImages.urban,
           toggle: formalToggle,

@@ -1,3 +1,7 @@
+/**
+ * @file src/events/client/AutoThread.ts
+ * @description Handles the auto thread event pipeline for client-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 // src/events/guild/AutoThread.ts
 import Event from "../../base/classes/Event";
 import {
@@ -9,10 +13,15 @@ import {
 import CustomClient from "../../base/classes/CustomClient";
 import IConfig from "../../base/interfaces/IConfig";
 import logger from "../../utils/logger";
+import { buildMessagePayload } from "../../utils/messages";
 
 export default class AutoThread extends Event {
   config: IConfig;
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes AutoThread with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.MessageCreate,
       description: "Auto‑creates a thread for every log in #event‑logs",
@@ -21,7 +30,12 @@ export default class AutoThread extends Event {
     this.config = this.client.config;
   }
 
-  async Execute(message: Message) {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param message - Input message required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+async Execute(message: Message) {
     // 1) Ignore DMs, bots (including itself), and other channels:
     const logChannelIds = this.client.config.logChannelIds ?? [];
 
@@ -52,7 +66,17 @@ export default class AutoThread extends Event {
 
       // 4) (Optional) Post a welcome prompt in the thread:
       await thread.send(
-        "Welcome! Use this thread to discuss the event—you can always jump back here if you need to review the log.\n If this is a event then please use this format to give a rating \`\`\`Rating: 1-10/10\nFeedback:\nFinal Thoughts:\n\`\`\`"
+        buildMessagePayload({
+          tone: "info",
+          title: "Event Discussion",
+          body:
+            "Use this thread to discuss the event. If you'd like to leave a rating, use this format:\n" +
+            "```txt\n" +
+            "Rating: 1-10/10\n" +
+            "Feedback:\n" +
+            "Final Thoughts:\n" +
+            "```",
+        }),
       );
     } catch (err) {
       logger.error("Failed to start thread on log message", err);

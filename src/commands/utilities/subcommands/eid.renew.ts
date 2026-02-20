@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/utilities/subcommands/eid.renew.ts
+ * @description Implements the eid renew command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import { CacheType, ChatInputCommandInteraction } from "discord.js";
 import SubCommand from "../../../base/classes/SubCommand";
 import CustomClient from "../../../base/classes/CustomClient";
@@ -11,16 +15,39 @@ import {
   saveEidRecord,
   EidKind,
 } from "../../../utils/eid/eid";
+import { eidGenerationLimiter } from "../../../utils/RateLimiter";
+import MetricsService from "../../../utils/MetricsService";
 
 export default class EidRenew extends SubCommand {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes EidRenew with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, { name: "eid.renew" });
   }
 
-  async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
     if (!interaction.guild) {
       await interaction.reply({
         content: "This command only works inside a server.",
+        ephemeral: true,
+      });
+      return;
+    }
+
+    const allowed = await eidGenerationLimiter.checkLimit(interaction.user.id, "eid_generation");
+    if (!allowed) {
+      const waitTime = Math.ceil(
+        eidGenerationLimiter.getRemainingTime(interaction.user.id, "eid_generation") / 1000,
+      );
+      await interaction.reply({
+        content: `Rate limit exceeded. Please wait ${waitTime} seconds before trying again.`,
         ephemeral: true,
       });
       return;
@@ -71,10 +98,13 @@ export default class EidRenew extends SubCommand {
       profile.personaKey
     );
 
-    await interaction.reply({
-      content: `Renewed your ${label}. New expiration date: ${formatDisplayDate(newExpiry)}.`,
-      files: [attachment],
-      ephemeral: true,
-    });
+    void MetricsService.trackEidGeneration(
+      interaction.user.id,
+      kind,
+      true,
+      interaction.guildId ?? undefined,
+    );
+
+    await interaction.reply({ files: [attachment], ephemeral: true });
   }
 }

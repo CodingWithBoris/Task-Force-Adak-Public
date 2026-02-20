@@ -1,3 +1,7 @@
+/**
+ * @file src/scripts/forceFormGrade.ts
+ * @description Provides the force form grade maintenance script for one-off TF-A operational, migration, or diagnostic tasks.
+ */
 import { Events } from "discord.js";
 import mongoose from "mongoose";
 import CustomClient from "../base/classes/CustomClient";
@@ -5,6 +9,10 @@ import FormAutoGradeService from "../base/services/FormAutoGradeService";
 import FormAutoGradeStateModel from "../base/schemas/FormAutoGradeState";
 import logger from "../utils/logger";
 
+/**
+ * @description Handles logic for maintenance script execution.
+ * @returns Completes after applying side effects for this routine.
+ */
 async function main(): Promise<void> {
   const client = new CustomClient();
   const token =

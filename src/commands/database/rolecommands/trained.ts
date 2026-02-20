@@ -1,3 +1,7 @@
+/**
+ * @file src/commands/database/rolecommands/trained.ts
+ * @description Implements the trained command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import {
   ApplicationCommandOptionType,
   CacheType,
@@ -11,7 +15,11 @@ import { buildTrainingRoleChoices, resolveTrainingRoleId } from "../../../utils/
 import logger from "../../../utils/logger";
 
 export default class TrainedCommand extends Command {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes TrainedCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: "trained",
       description: "Assign a training role to a member.",
@@ -37,7 +45,12 @@ export default class TrainedCommand extends Command {
     });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>) {
     if (!interaction.guild) {
       return interaction.reply({
         content: "This command can only be used in a server.",

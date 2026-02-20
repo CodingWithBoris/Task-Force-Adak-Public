@@ -1,7 +1,10 @@
+/**
+ * @file src/interactions/modals/application/processors.ts
+ * @description Defines interaction handling for processors, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import { GuildMember, ModalSubmitInteraction } from "discord.js";
 import CustomClient from "../../../base/classes/CustomClient";
 import RosterEntryModel from "../../../base/schemas/RosterEntry";
-import { fetchBloxlinkProfile } from "../../../utils/bloxlink";
 import { fetchRobloxProfile, fetchRobloxUserId } from "../../../utils/roblox";
 import {
   FIELD_IDS,
@@ -23,13 +26,21 @@ import {
 import { canonicalizeRank, storageKeyForRank } from "../../../utils/ranks";
 import { DEFAULT_PLATOON_NAME } from "../../../utils/unitConfig";
 import logger from "../../../utils/logger";
-import { buildFeedbackPayload } from "../../../utils/feedback";
+import { buildMessagePayload } from "../../../utils/messages";
+import { normalizeTimezoneLabel, parseTimezoneOffset } from "../../../utils/timezone";
+import UserTimezoneModel from "../../../base/schemas/UserTimezone";
 
+/**
+ * @description Processes application modal for interaction handling.
+ * @param client - Input client required to process incoming data.
+ * @param interaction - Input interaction required to process incoming data.
+ * @returns Resolves when the routine has finished.
+ */
 export async function processApplicationModal(client: CustomClient, interaction: ModalSubmitInteraction) {
   const kind = getApplicationKindFromModal(interaction);
   if (!kind) {
     await interaction.reply({
-      ...buildFeedbackPayload({
+      ...buildMessagePayload({
         tone: "error",
         title: "Unknown Application",
         body: "Unknown application type.",
@@ -51,10 +62,21 @@ export async function processApplicationModal(client: CustomClient, interaction:
   }
 }
 
+/**
+ * @description Processes enlistment application for interaction handling.
+ * @param client - Input client required to process incoming data.
+ * @param interaction - Input interaction required to process incoming data.
+ * @returns Resolves when the routine has finished.
+ */
 async function processEnlistmentApplication(client: CustomClient, interaction: ModalSubmitInteraction) {
   const fields = interaction.fields;
   const robloxUsername = sanitizeUsername(fields.getTextInputValue(FIELD_IDS.username));
-  const timezoneRaw = fields.getTextInputValue(FIELD_IDS.timezone).trim();
+  let timezoneRaw = "";
+  try {
+    timezoneRaw = fields.getTextInputValue(FIELD_IDS.timezone).trim();
+  } catch {
+    timezoneRaw = "";
+  }
   const ageRaw = fields.getTextInputValue(FIELD_IDS.age).trim();
   const stars = fields.getTextInputValue(FIELD_IDS.stars)?.trim() || "";
   const experience = fields.getTextInputValue(FIELD_IDS.experience)?.trim() || "";
@@ -66,29 +88,42 @@ async function processEnlistmentApplication(client: CustomClient, interaction: M
 
   const ageMatch = ageRaw.match(/\b(\d{1,3})\b/);
   const age = ageMatch ? Number(ageMatch[1]) : NaN;
-  const timezone = timezoneRaw.trim();
+  let timezone = normalizeTimezoneLabel(timezoneRaw);
+  let timezoneOffsetMinutes = timezone ? parseTimezoneOffset(timezone) : null;
+
+  if (!timezone) {
+    const existing = await RosterEntryModel.findOne({ discordId: interaction.user.id })
+      .select({ timezone: 1, timezoneOffsetMinutes: 1 })
+      .lean();
+    if (existing?.timezone) {
+      timezone = existing.timezone;
+      timezoneOffsetMinutes =
+        typeof existing.timezoneOffsetMinutes === "number"
+          ? existing.timezoneOffsetMinutes
+          : parseTimezoneOffset(existing.timezone);
+    }
+  }
 
   if (!Number.isInteger(age) || age < 13 || age > 100) {
     validationIssues.push("Age provided is out of allowed range (must be 13+).");
   }
 
-  if (!timezone) {
-    validationIssues.push("Timezone missing or invalid.");
+  if (!timezone || timezoneOffsetMinutes === null) {
+    validationIssues.push(
+      "Timezone missing or invalid. Use EST/PST/CST/CET, GMT+1/UTC-6, or IANA zones like Europe/Berlin or America/New_York.",
+    );
   }
 
   await interaction.deferReply({ ephemeral: true });
 
   const cfg = client.config;
-  if (!cfg.bloxlinkApiKey) {
-    validationIssues.push("Bloxlink integration not configured.");
-  }
 
   let member: GuildMember;
   try {
     member = await interaction.guild!.members.fetch(interaction.user.id);
   } catch {
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "error",
         title: "Member Not Found",
         body: "Could not fetch your guild membership. Please rejoin the server and try again.",
@@ -105,19 +140,6 @@ async function processEnlistmentApplication(client: CustomClient, interaction: M
       validationIssues.push(`Roblox lookup failed: ${err.message ?? err}`);
     }
 
-    let bloxlinkProfile = null;
-    if (cfg.bloxlinkApiKey) {
-      try {
-        bloxlinkProfile = await fetchBloxlinkProfile(member.id, cfg.bloxlinkApiKey, cfg.bloxlinkGuildId);
-      } catch (err: any) {
-        validationIssues.push(`Bloxlink lookup failed: ${err.message ?? err}`);
-      }
-    }
-
-    if (bloxlinkProfile && robloxUserId && bloxlinkProfile.userId !== robloxUserId) {
-      validationIssues.push("Bloxlink account does not match the Roblox username provided.");
-    }
-
     let robloxProfile;
     try {
       const profileId = robloxUserId ?? 0;
@@ -130,9 +152,27 @@ async function processEnlistmentApplication(client: CustomClient, interaction: M
     if (validationIssues.length === 0 && robloxUserId) {
       await Promise.all([
         assignEnlistmentRoles(member, cfg),
-        ensureRosterEntry(member, robloxProfile.displayName || robloxUsername, robloxUserId.toString()),
+        ensureRosterEntry(
+          member,
+          robloxProfile.displayName || robloxUsername,
+          robloxUserId.toString(),
+          timezone,
+          timezoneOffsetMinutes,
+        ),
         updateNickname(member),
       ]);
+      if (timezone && typeof timezoneOffsetMinutes === "number") {
+        await UserTimezoneModel.updateOne(
+          { discordId: member.id },
+          {
+            $set: {
+              timezone,
+              timezoneOffsetMinutes,
+            },
+          },
+          { upsert: true },
+        ).exec();
+      }
     }
 
     const review: EnlistmentReviewContext = {
@@ -143,14 +183,13 @@ async function processEnlistmentApplication(client: CustomClient, interaction: M
       experience,
       robloxUsername,
       robloxProfile,
-      bloxlinkProfile,
       validationIssues: validationIssues.length ? validationIssues : undefined,
     };
 
     await sendReviewPanel(client, member, review);
 
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Application Received",
         body: "Application received! You'll be notified once command reviews it.",
@@ -159,7 +198,7 @@ async function processEnlistmentApplication(client: CustomClient, interaction: M
   } catch (err) {
     logger.error("[ApplicationModal] Failed to process enlistment", err);
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "error",
         title: "Application Failed",
         body: "Something went wrong while processing your application. Please try again later or contact staff.",
@@ -168,6 +207,12 @@ async function processEnlistmentApplication(client: CustomClient, interaction: M
   }
 }
 
+/**
+ * @description Processes allied application for interaction handling.
+ * @param client - Input client required to process incoming data.
+ * @param interaction - Input interaction required to process incoming data.
+ * @returns Resolves when the routine has finished.
+ */
 async function processAlliedApplication(client: CustomClient, interaction: ModalSubmitInteraction) {
   const fields = interaction.fields;
   const robloxUsername = sanitizeUsername(fields.getTextInputValue(FIELD_IDS.username));
@@ -193,7 +238,7 @@ async function processAlliedApplication(client: CustomClient, interaction: Modal
     member = await interaction.guild!.members.fetch(interaction.user.id);
   } catch {
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "error",
         title: "Member Not Found",
         body: "Could not fetch your guild membership. Please rejoin the server and try again.",
@@ -231,7 +276,7 @@ async function processAlliedApplication(client: CustomClient, interaction: Modal
     await sendReviewPanel(client, member, review);
 
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Request Received",
         body: "Alliance/affiliate request received! Staff will review it shortly.",
@@ -240,7 +285,7 @@ async function processAlliedApplication(client: CustomClient, interaction: Modal
   } catch (err) {
     logger.error("[ApplicationModal] Failed to process allied application", err);
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "error",
         title: "Application Failed",
         body: "Something went wrong while processing your application. Please try again later or contact staff.",
@@ -249,6 +294,12 @@ async function processAlliedApplication(client: CustomClient, interaction: Modal
   }
 }
 
+/**
+ * @description Processes guest application for interaction handling.
+ * @param client - Input client required to process incoming data.
+ * @param interaction - Input interaction required to process incoming data.
+ * @returns Resolves when the routine has finished.
+ */
 async function processGuestApplication(client: CustomClient, interaction: ModalSubmitInteraction) {
   const fields = interaction.fields;
   const robloxUsername = sanitizeUsername(fields.getTextInputValue(FIELD_IDS.username));
@@ -270,7 +321,7 @@ async function processGuestApplication(client: CustomClient, interaction: ModalS
     member = await interaction.guild!.members.fetch(interaction.user.id);
   } catch {
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "error",
         title: "Member Not Found",
         body: "Could not fetch your guild membership. Please rejoin the server and try again.",
@@ -307,7 +358,7 @@ async function processGuestApplication(client: CustomClient, interaction: ModalS
     await sendReviewPanel(client, member, review);
 
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "success",
         title: "Request Received",
         body: "Guest request received! Staff will review it shortly.",
@@ -316,7 +367,7 @@ async function processGuestApplication(client: CustomClient, interaction: ModalS
   } catch (err) {
     logger.error("[ApplicationModal] Failed to process guest application", err);
     await interaction.editReply(
-      buildFeedbackPayload({
+      buildMessagePayload({
         tone: "error",
         title: "Application Failed",
         body: "Something went wrong while processing your application. Please try again later or contact staff.",
@@ -325,13 +376,19 @@ async function processGuestApplication(client: CustomClient, interaction: ModalS
   }
 }
 
+/**
+ * @description Handles enlistment roles for interaction handling.
+ * @param member - Input member required to run this routine.
+ * @param cfg - Input cfg required to run this routine.
+ * @returns Resolves when the routine has finished.
+ */
 async function assignEnlistmentRoles(member: GuildMember, cfg: CustomClient["config"]) {
   const rolesToAdd = new Set<string>();
   if (cfg.MemberRoleId) rolesToAdd.add(cfg.MemberRoleId);
   if (cfg.Reserves) rolesToAdd.add(cfg.Reserves);
   if (cfg.RankGenre?.Enlisted) rolesToAdd.add(cfg.RankGenre.Enlisted);
   const rankMapping = cfg.rankRoles ?? cfg.RankSystem ?? {};
-  const rankRole = rankMapping["PVT"];
+  const rankRole = rankMapping["PIT"];
   if (rankRole) rolesToAdd.add(rankRole);
   const separators = [
     cfg.RanksSeperator,
@@ -357,11 +414,26 @@ async function assignEnlistmentRoles(member: GuildMember, cfg: CustomClient["con
   }
 }
 
-async function ensureRosterEntry(member: GuildMember, robloxDisplayName: string, robloxId: string) {
+/**
+ * @description Ensures roster entry for interaction handling.
+ * @param member - Input member required to enforce required conditions.
+ * @param robloxDisplayName - Input roblox display name required to enforce required conditions.
+ * @param robloxId - Input roblox id required to enforce required conditions.
+ * @param timezone - Input timezone required to enforce required conditions.
+ * @param timezoneOffsetMinutes - Input timezone offset minutes required to enforce required conditions.
+ * @returns Resolves when the routine has finished.
+ */
+async function ensureRosterEntry(
+  member: GuildMember,
+  robloxDisplayName: string,
+  robloxId: string,
+  timezone?: string,
+  timezoneOffsetMinutes?: number | null,
+) {
   const now = new Date();
   const cleanName =
     stripPrefix(member.displayName || member.user.displayName || member.user.username) || robloxDisplayName;
-  const baseRank = canonicalizeRank("E-1");
+  const baseRank = canonicalizeRank("PIT");
   const promoKey = storageKeyForRank(baseRank) || baseRank;
   const baseData = {
     displayName: cleanName,
@@ -375,6 +447,9 @@ async function ensureRosterEntry(member: GuildMember, robloxDisplayName: string,
     class: "Rifleman",
     canBePromoted: true,
     lastSeen: now,
+    timezone: timezone ?? undefined,
+    timezoneOffsetMinutes: typeof timezoneOffsetMinutes === "number" ? timezoneOffsetMinutes : undefined,
+    timezoneUpdatedAt: timezone ? now : undefined,
   };
 
   const existing = await RosterEntryModel.findOne({ discordId: member.id });
@@ -389,6 +464,13 @@ async function ensureRosterEntry(member: GuildMember, robloxDisplayName: string,
     existing.canBePromoted = true;
     existing.lastSeen = now;
     existing.notes = "";
+    if (timezone) {
+      existing.timezone = timezone;
+      if (typeof timezoneOffsetMinutes === "number") {
+        existing.timezoneOffsetMinutes = timezoneOffsetMinutes;
+      }
+      existing.timezoneUpdatedAt = now;
+    }
     if (!existing.promotionDates) {
       existing.promotionDates = new Map();
     }
@@ -406,6 +488,11 @@ async function ensureRosterEntry(member: GuildMember, robloxDisplayName: string,
   });
 }
 
+/**
+ * @description Updates nickname for interaction handling.
+ * @param member - Input member required to update existing data.
+ * @returns Resolves when the routine has finished.
+ */
 async function updateNickname(member: GuildMember) {
   const clean = stripPrefix(member.displayName || member.user.displayName || member.user.username);
   if (!clean || clean === member.displayName) {

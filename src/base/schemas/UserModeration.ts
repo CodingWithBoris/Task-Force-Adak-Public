@@ -1,3 +1,7 @@
+/**
+ * @file src/base/schemas/UserModeration.ts
+ * @description Defines the user moderation Mongoose schema/model with persisted fields, defaults, and structure required by TF-A data workflows.
+ */
 // src/base/schema/UserModeration.ts
 import { Schema, model, Document } from "mongoose";
 

@@ -1,3 +1,7 @@
+/**
+ * @file src/base/services/EventQuotaService.ts
+ * @description Provides the event quota service service, orchestrating shared workflows, background tasks, and integration logic across TF-A systems.
+ */
 import cron from "node-cron";
 import CustomClient from "../classes/CustomClient";
 import EventQuotaModel from "../schemas/EventQuota";
@@ -8,6 +12,11 @@ type WeekStart = "monday" | "sunday";
 
 const DEFAULT_CRON = "59 23 * * 0";
 
+/**
+ * @description Builds eligible role ids for service orchestration.
+ * @param config - Input config required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildEligibleRoleIds(config: IConfig): string[] {
   const fromLogRoles = (config.logRoleIds ?? []).filter(Boolean);
   if (fromLogRoles.length) return fromLogRoles;
@@ -20,6 +29,12 @@ function buildEligibleRoleIds(config: IConfig): string[] {
   ].filter((id): id is string => Boolean(id));
 }
 
+/**
+ * @description Retrieves week range for service orchestration.
+ * @param date - Input date required to retrieve the required data.
+ * @param weekStartsOn - Input week starts on required to retrieve the required data.
+ * @returns Returns the computed result for this routine.
+ */
 function getWeekRange(date: Date, weekStartsOn: WeekStart) {
   const start = new Date(date);
   const day = start.getDay();
@@ -34,6 +49,12 @@ function getWeekRange(date: Date, weekStartsOn: WeekStart) {
   return { start, end };
 }
 
+/**
+ * @description Handles mentions for service orchestration.
+ * @param mentions - Input mentions required to run this routine.
+ * @param maxLength - Input max length required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function chunkMentions(mentions: string[], maxLength = 1800): string[] {
   const chunks: string[] = [];
   let current = "";
@@ -51,7 +72,11 @@ function chunkMentions(mentions: string[], maxLength = 1800): string[] {
 }
 
 export default class EventQuotaService {
-  constructor(private client: CustomClient) {
+    /**
+ * @description Initializes EventQuotaService with dependencies required for service orchestration.
+ * @param client - Input client required to run this routine.
+ */
+constructor(private client: CustomClient) {
     const quotaConfig = this.client.config.eventQuota;
     if (!quotaConfig?.reportChannelId) {
       logger.warn("[EventQuota] reportChannelId missing; weekly quota reporting disabled.");
@@ -71,7 +96,11 @@ export default class EventQuotaService {
     );
   }
 
-  private async runWeeklyReport() {
+    /**
+ * @description Runs weekly report for service orchestration.
+ * @returns Resolves when the routine has finished.
+ */
+private async runWeeklyReport() {
     const quotaConfig = this.client.config.eventQuota;
     if (!quotaConfig?.reportChannelId) return;
 

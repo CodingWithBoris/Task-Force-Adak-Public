@@ -1,3 +1,7 @@
+/**
+ * @file src/base/schemas/UserStats.ts
+ * @description Defines the user stats Mongoose schema/model with persisted fields, defaults, and structure required by TF-A data workflows.
+ */
 import { Schema, model, Document } from "mongoose";
 
 export interface IUserStats extends Document {
@@ -27,6 +31,9 @@ export interface IUserStats extends Document {
   eventFirstAt?: Date | null;
   voiceSessionStartedAt?: Date | null;
   voiceSessionChannelId?: string | null;
+  ticTacToeWins: number;
+  ticTacToeLosses: number;
+  ticTacToeDraws: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -59,6 +66,9 @@ const UserStatsSchema = new Schema<IUserStats>(
     eventFirstAt: { type: Date, default: null },
     voiceSessionStartedAt: { type: Date, default: null },
     voiceSessionChannelId: { type: String, default: null },
+    ticTacToeWins: { type: Number, default: 0 },
+    ticTacToeLosses: { type: Number, default: 0 },
+    ticTacToeDraws: { type: Number, default: 0 },
   },
   {
     timestamps: true,

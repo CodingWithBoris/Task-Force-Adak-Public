@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/components/info/uniformTemplate.ts
+ * @description Defines interaction handling for uniform template, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 // src/interactions/components/info/uniformTemplate.ts
 import {
   ContainerBuilder,
@@ -32,29 +36,37 @@ export interface UniformPanelTemplate {
 }
 
 /**
- * Helper to build a uniform panel (combat/ceremonial/etc.) using Components V2.
- * Provide the markdown copy + optional button and image and this returns a ContainerBuilder ready to send.
+ * @description Builds uniform panel for interaction handling.
+ * @param template - Input template required to build the required output.
+ * @returns Returns the computed result for this routine.
  */
 export function buildUniformPanel(template: UniformPanelTemplate): ContainerBuilder {
   const container = new ContainerBuilder();
-  const section = new SectionBuilder();
-
-  section.addTextDisplayComponents(new TextDisplayBuilder().setContent(template.heading));
-
-  template.body.forEach((text) => {
-    section.addTextDisplayComponents(new TextDisplayBuilder().setContent(text));
-  });
+  const textBlocks = [template.heading, ...template.body];
+  const textDisplays = textBlocks.map((text) => new TextDisplayBuilder().setContent(text));
 
   if (template.toggle) {
+    const section = new SectionBuilder();
+    const sectionBlocks =
+      textBlocks.length <= 3
+        ? textBlocks
+        : [textBlocks[0], textBlocks[1], textBlocks.slice(2).join("\n\n")];
+
+    section.addTextDisplayComponents(
+      ...sectionBlocks.map((text) => new TextDisplayBuilder().setContent(text)),
+    );
+
     const button = new ButtonBuilder()
       .setCustomId(template.toggle.customId)
       .setLabel(template.toggle.label)
       .setStyle(template.toggle.style ?? ButtonStyle.Secondary)
       .setDisabled(Boolean(template.toggle.disabled));
     section.setButtonAccessory(button);
-  }
 
-  container.addSectionComponents(section);
+    container.addSectionComponents(section);
+  } else {
+    container.addTextDisplayComponents(...textDisplays);
+  }
 
   if (template.showDivider !== false) {
     container.addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(1));

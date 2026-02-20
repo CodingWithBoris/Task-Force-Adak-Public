@@ -1,3 +1,7 @@
+/**
+ * @file src/interactions/modals/application/reviewPanel.ts
+ * @description Defines interaction handling for review panel, mapping Discord component/modal/select behavior to TF-A business actions.
+ */
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -13,7 +17,6 @@ import {
 import { ThumbnailBuilder } from "@discordjs/builders";
 import CustomClient from "../../../base/classes/CustomClient";
 import { fetchRobloxProfile } from "../../../utils/roblox";
-import { BloxlinkProfile } from "../../../utils/bloxlink";
 import { formatBlock } from "./helpers";
 import logger from "../../../utils/logger";
 import {
@@ -36,7 +39,6 @@ export interface EnlistmentReviewContext extends BaseReviewContext {
   timezone: string;
   stars: string;
   experience: string;
-  bloxlinkProfile?: BloxlinkProfile | null;
 }
 
 export interface AlliedReviewContext extends BaseReviewContext {
@@ -53,6 +55,13 @@ export interface GuestReviewContext extends BaseReviewContext {
 
 export type ReviewContext = EnlistmentReviewContext | AlliedReviewContext | GuestReviewContext;
 
+/**
+ * @description Sends review panel for interaction handling.
+ * @param client - Input client required to send outgoing data.
+ * @param member - Input member required to send outgoing data.
+ * @param context - Input context required to send outgoing data.
+ * @returns Resolves when the routine has finished.
+ */
 export async function sendReviewPanel(client: CustomClient, member: GuildMember, context: ReviewContext) {
   const channelId = client.config.applicationReviewChannelId;
   if (!channelId) {
@@ -92,9 +101,7 @@ export async function sendReviewPanel(client: CustomClient, member: GuildMember,
   ];
 
   if (context.kind === "enlist") {
-    const bloxlinkId = context.bloxlinkProfile?.userId ?? "Unknown";
     accountInfoLines.push(
-      `-# Bloxlink Roblox ID: ${bloxlinkId}`,
       `-# Timezone: ${context.timezone}`,
       `-# Age: ${context.age}`,
       `-# Levels: ${context.stars || "None provided"}`,
@@ -153,6 +160,12 @@ export async function sendReviewPanel(client: CustomClient, member: GuildMember,
   });
 }
 
+/**
+ * @description Builds assignment action rows for interaction handling.
+ * @param targetMemberId - Input target member id required to build the required output.
+ * @param kind - Input kind required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildAssignmentActionRows(
   targetMemberId: string,
   kind: Exclude<ApplicationKind, "enlist">,

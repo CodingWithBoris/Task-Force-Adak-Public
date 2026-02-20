@@ -1,3 +1,7 @@
+/**
+ * @file src/utils/eid/eidRanks.ts
+ * @description Provides reusable eid ranks utilities that centralize shared helper behavior used throughout TF-A features.
+ */
 const PAYGRADE_MAP: Record<string, string> = {
   PVT: "E-1",
   PRIVATE: "E-1",
@@ -82,17 +86,32 @@ const RANK_ICON_MAP: Record<string, string> = {
   OCDT: "officers_ranks01",
 };
 
+/**
+ * @description Handles rank key for shared utility behavior.
+ * @param rank - Input rank required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function normalizeRankKey(rank?: string): string | undefined {
   if (!rank) return undefined;
   return rank.replace(/[^a-z0-9]/gi, "").toUpperCase() || undefined;
 }
 
+/**
+ * @description Formats paygrade for shared utility behavior.
+ * @param rank - Input rank required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 export function formatPaygrade(rank?: string): string | undefined {
   const key = normalizeRankKey(rank);
   if (!key) return undefined;
   return PAYGRADE_MAP[key];
 }
 
+/**
+ * @description Resolves rank icon slug for shared utility behavior.
+ * @param rank - Input rank required to resolve runtime values.
+ * @returns Returns the computed result for this routine.
+ */
 export function resolveRankIconSlug(rank?: string): string | undefined {
   const normalized = normalizeRankKey(rank);
   if (!normalized) return undefined;

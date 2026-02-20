@@ -1,3 +1,7 @@
+/**
+ * @file src/events/client/EventChannelPoster.ts
+ * @description Handles the event channel poster event pipeline for client-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import Event from "../../base/classes/Event";
 import { Events, MessageFlagsBitField, TextChannel } from "discord.js";
 import CustomClient from "../../base/classes/CustomClient";
@@ -6,7 +10,11 @@ import { EVENT_PANEL_PREFIX } from "../../interactions/buttons/eventButtons";
 import logger from "../../utils/logger";
 
 export default class EventChannelPoster extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes EventChannelPoster with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.ClientReady,
       description: "Posts Components V2 panels into configured event channels.",
@@ -14,7 +22,11 @@ export default class EventChannelPoster extends Event {
     });
   }
 
-  public async Execute() {
+    /**
+ * @description Executes the main routine for event handling.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute() {
     const client = this.client as CustomClient;
     const cfg = client.config;
 

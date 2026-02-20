@@ -1,14 +1,27 @@
+/**
+ * @file src/commands/utilities/subcommands/transcript.start.ts
+ * @description Implements the transcript start command flow, including interaction parsing, permission checks, validation, and response handling for TF-A operations.
+ */
 import { CacheType, ChatInputCommandInteraction, GuildMember, VoiceBasedChannel } from "discord.js";
 import SubCommand from "../../../base/classes/SubCommand";
 import CustomClient from "../../../base/classes/CustomClient";
 import logger from "../../../utils/logger";
 
 export default class TranscriptStartSubCommand extends SubCommand {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes TranscriptStartSubCommand with dependencies required for command processing.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, { name: "transcript.start" });
   }
 
-  public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
+    /**
+ * @description Executes the main routine for command processing.
+ * @param interaction - Input interaction required to execute the routine.
+ * @returns Completes after applying side effects for this routine.
+ */
+public async Execute(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply({ content: "This command can only be used inside a server.", ephemeral: true });
       return;

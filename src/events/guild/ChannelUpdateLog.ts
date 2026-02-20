@@ -1,3 +1,7 @@
+/**
+ * @file src/events/guild/ChannelUpdateLog.ts
+ * @description Handles the channel update log event pipeline for guild-level Discord activity, coordinating side effects and service calls used by TF-A.
+ */
 import {
   AuditLogEvent,
   ChannelType,
@@ -13,25 +17,51 @@ import Event from "../../base/classes/Event";
 import CustomClient from "../../base/classes/CustomClient";
 import { sendModLog } from "../../utils/modLog";
 
+/**
+ * @description Handles type label for event handling.
+ * @param type - Input type required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function channelTypeLabel(type: ChannelType): string {
   return ChannelType[type] ?? String(type);
 }
 
+/**
+ * @description Formats perm list for event handling.
+ * @param perms - Input perms required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatPermList(perms: readonly string[]): string {
   return perms.length ? perms.join(", ") : "None";
 }
 
+/**
+ * @description Formats overwrite for event handling.
+ * @param ow - Input ow required to format outgoing content.
+ * @returns Returns the computed result for this routine.
+ */
 function formatOverwrite(ow: PermissionOverwrites): string {
   const allow = formatPermList(ow.allow.toArray());
   const deny = formatPermList(ow.deny.toArray());
   return `Allow: ${allow} | Deny: ${deny}`;
 }
 
+/**
+ * @description Handles label for event handling.
+ * @param ow - Input ow required to run this routine.
+ * @returns Returns the computed result for this routine.
+ */
 function overwriteLabel(ow: PermissionOverwrites): string {
   if (ow.type === OverwriteType.Role) return `<@&${ow.id}>`;
   return `<@${ow.id}>`;
 }
 
+/**
+ * @description Builds overwrite diffs for event handling.
+ * @param oldChannel - Input old channel required to build the required output.
+ * @param newChannel - Input new channel required to build the required output.
+ * @returns Returns the computed result for this routine.
+ */
 function buildOverwriteDiffs(
   oldChannel: GuildBasedChannel,
   newChannel: GuildBasedChannel
@@ -86,7 +116,11 @@ function buildOverwriteDiffs(
 }
 
 export default class ChannelUpdateLog extends Event {
-  constructor(client: CustomClient) {
+    /**
+ * @description Initializes ChannelUpdateLog with dependencies required for event handling.
+ * @param client - Input client required to run this routine.
+ */
+constructor(client: CustomClient) {
     super(client, {
       name: Events.ChannelUpdate,
       description: "Logs channel updates and permission changes.",
@@ -94,7 +128,13 @@ export default class ChannelUpdateLog extends Event {
     });
   }
 
-  public async Execute(oldChannel: GuildBasedChannel, newChannel: GuildBasedChannel) {
+    /**
+ * @description Executes the main routine for event handling.
+ * @param oldChannel - Input old channel required to execute the routine.
+ * @param newChannel - Input new channel required to execute the routine.
+ * @returns Resolves when the routine has finished.
+ */
+public async Execute(oldChannel: GuildBasedChannel, newChannel: GuildBasedChannel) {
     const client = this.client as CustomClient;
     if (!newChannel.guild) return;
 
